@@ -1,0 +1,3463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>万象台 · 哥哥与千咲的工坊</title>
+<style>
+:root{
+  --bg:#f4f1ea; --panel:#fffdf8; --panel2:#efe9dd; --ink:#26221c; --muted:#7a7264;
+  --line:#ddd3c0; --accent:#b3541e; --accent2:#1f6f5b; --accent-soft:#f6e3d3;
+  --code-bg:#2b2620; --code-ink:#f3ead9; --shadow:0 10px 30px rgba(60,45,20,.14);
+  --radius:14px; --font-scale:1;
+}
+html[data-theme="dark"]{
+  --bg:#171512; --panel:#211e1a; --panel2:#2a2621; --ink:#f0e9dc; --muted:#a89d8a;
+  --line:#3d372f; --accent:#e08a4c; --accent2:#4cc2a4; --accent-soft:#3a2c20;
+  --code-bg:#12100e; --code-ink:#f3ead9; --shadow:0 10px 30px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow:hidden}
+button{font:inherit;cursor:pointer}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px}::-webkit-scrollbar-track{background:transparent}
+
+header{height:58px;display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--panel);border-bottom:1px solid var(--line);position:relative;z-index:30}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:.5px;white-space:nowrap}
+.logo .mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#d98a3d);color:#fff;display:grid;place-items:center;font-size:18px;box-shadow:var(--shadow)}
+.logo small{display:block;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:2px}
+.hbtn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 14px;font-size:14px;transition:.15s;white-space:nowrap}
+.hbtn:hover{border-color:var(--accent);color:var(--accent)}
+.hbtn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.hbtn.primary:hover{filter:brightness(1.08);color:#fff}
+.hbtn:disabled{opacity:.4;cursor:not-allowed}
+.spacer{flex:1}
+.iconbtn{width:38px;height:38px;padding:0;display:grid;place-items:center;font-size:17px}
+
+#layout{display:flex;height:calc(100% - 58px)}
+aside{width:248px;flex:0 0 248px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+aside h3{margin:14px 14px 8px;font-size:12px;letter-spacing:2px;color:var(--muted);font-weight:700}
+#fileList{flex:1;overflow-y:auto;padding:0 8px 10px}
+.fileitem{display:flex;gap:9px;align-items:flex-start;padding:9px 8px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.fileitem:hover{background:var(--panel2)}
+.fileitem.active{background:var(--accent-soft);border-color:var(--line)}
+.fileitem .fic{font-size:19px;line-height:1.2}
+.fileitem .fname{font-size:13px;font-weight:600;word-break:break-all;line-height:1.35}
+.fileitem .fmeta{font-size:11px;color:var(--muted);margin-top:2px}
+.fileitem .close{margin-left:auto;border:none;background:none;color:var(--muted);font-size:15px;padding:0 2px}
+.fileitem .close:hover{color:var(--accent)}
+.dotdirty{color:var(--accent);font-weight:900}
+.sidefoot{border-top:1px solid var(--line);padding:10px 14px;font-size:11.5px;color:var(--muted);line-height:1.7}
+main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+
+#toolbar{display:none;align-items:center;gap:8px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+#toolbar.show{display:flex}
+#docTitle{font-weight:700;font-size:15px;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#docMeta{font-size:12px;color:var(--muted)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:none;background:var(--panel);color:var(--muted);padding:7px 13px;font-size:13px}
+.seg button.on{background:var(--accent);color:#fff;font-weight:700}
+.tbtn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:7px 11px;font-size:13px}
+.tbtn:hover{border-color:var(--accent);color:var(--accent)}
+select.tbtn{appearance:none;padding-right:24px;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 15px) 55%,calc(100% - 10px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+#searchBox{border:1px solid var(--line);border-radius:10px;padding:7px 11px;background:var(--panel);color:var(--ink);font-size:13px;width:150px}
+#searchBox:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+
+#viewer{flex:1;overflow:auto;position:relative;min-height:0}
+#statusbar{height:30px;display:flex;align-items:center;gap:16px;padding:0 14px;font-size:12px;color:var(--muted);background:var(--panel);border-top:1px solid var(--line);white-space:nowrap;overflow:hidden}
+#statusbar .ok{color:var(--accent2);font-weight:700}
+
+#dropzone{margin:26px;border:2.5px dashed var(--line);border-radius:22px;padding:52px 30px 40px;text-align:center;background:var(--panel);transition:.2s}
+#dropzone h1{font-size:30px;margin:14px 0 8px}
+#dropzone p{color:var(--muted);line-height:1.8;margin:6px auto;max-width:640px}
+.bigicon{font-size:58px}
+body.dragging #dropzone,body.dragging #viewer{outline:3px dashed var(--accent);outline-offset:-12px}
+.fmtgrid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:22px auto 6px;max-width:820px}
+.fmt{font-size:12.5px;padding:6px 12px;border-radius:999px;background:var(--panel2);border:1px solid var(--line)}
+.fmt b{color:var(--accent)}
+.tips{margin:18px auto 0;max-width:760px;text-align:left;font-size:13px;color:var(--muted);line-height:1.9;background:var(--panel2);border-radius:14px;padding:14px 20px}
+
+.split{display:flex;height:100%;min-height:0}
+.split>.pane{flex:1;min-width:0;overflow:auto}
+.split>.pane+.pane{border-left:1px solid var(--line)}
+textarea.editor{width:100%;height:100%;min-height:100%;border:none;resize:none;padding:22px 26px;font-family:"Cascadia Code",Consolas,"Courier New",monospace;font-size:calc(14.5px * var(--font-scale));line-height:1.75;background:var(--panel);color:var(--ink);outline:none;tab-size:2}
+textarea.editor:focus{background:var(--panel)}
+.mdbar{display:flex;gap:4px;flex-wrap:wrap;padding:7px 12px;background:var(--panel2);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.mdbar button{border:1px solid transparent;background:none;color:var(--ink);border-radius:7px;padding:4px 9px;font-size:13px}
+.mdbar button:hover{background:var(--panel);border-color:var(--line)}
+
+.doc{max-width:860px;margin:0 auto;padding:36px 44px 70px;font-size:calc(16px * var(--font-scale));line-height:1.85;background:var(--panel);min-height:100%;box-shadow:var(--shadow)}
+.doc h1{font-size:1.9em;line-height:1.3;border-bottom:2px solid var(--accent-soft);padding-bottom:.3em}
+.doc h2{font-size:1.5em;margin-top:1.4em}.doc h3{font-size:1.25em;margin-top:1.2em}
+.doc img{max-width:100%;border-radius:8px}
+.doc table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.92em}
+.doc th,.doc td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+.doc th{background:var(--panel2)}
+.doc code{background:var(--accent-soft);padding:1px 6px;border-radius:5px;font-family:Consolas,monospace;font-size:.9em}
+.doc pre{background:var(--code-bg);color:var(--code-ink);padding:16px 18px;border-radius:12px;overflow:auto;line-height:1.6}
+.doc pre code{background:none;padding:0;color:inherit}
+.doc blockquote{border-left:4px solid var(--accent);margin:14px 0;padding:4px 16px;color:var(--muted);background:var(--panel2);border-radius:0 10px 10px 0}
+.doc a{color:var(--accent2)}
+.doc[contenteditable="true"]:focus{outline:2px dashed var(--accent-soft);outline-offset:-8px}
+.plain{white-space:pre-wrap;word-break:break-word;font-family:inherit}
+
+.gridwrap{padding:16px;overflow:auto;height:100%}
+table.grid{border-collapse:collapse;background:var(--panel);font-size:calc(13.5px * var(--font-scale));box-shadow:var(--shadow)}
+table.grid th,table.grid td{border:1px solid var(--line);padding:6px 10px;min-width:74px;max-width:340px;vertical-align:top;word-break:break-word}
+table.grid th{background:var(--panel2);font-weight:700;text-align:center;position:sticky;top:-16px;z-index:2}
+table.grid td.rownum,table.grid th.corner{background:var(--panel2);color:var(--muted);text-align:center;min-width:44px;font-size:12px;position:sticky;left:-16px}
+table.grid td:focus{outline:2px solid var(--accent);outline-offset:-2px;background:var(--accent-soft)}
+.sheettabs{display:flex;gap:6px;padding:10px 16px 0;flex-wrap:wrap}
+.sheettabs button{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:9px 9px 0 0;padding:7px 16px;font-size:13px}
+.sheettabs button.on{background:var(--accent);color:#fff;font-weight:700;border-color:var(--accent)}
+
+.mediawrap{display:flex;flex-direction:column;align-items:center;gap:16px;padding:28px}
+.mediawrap img{max-width:100%;border-radius:12px;box-shadow:var(--shadow)}
+.mediawrap video{max-width:100%;max-height:72vh;border-radius:12px;background:#000}
+.mediawrap audio{width:min(640px,92%)}
+.pdfpage{margin:18px auto;background:#fff;box-shadow:var(--shadow);position:relative}
+.pdfpage canvas{display:block;width:100%}
+.pdfwrap{padding:6px 16px 40px}
+.pageno{text-align:center;color:var(--muted);font-size:12px;margin-top:6px}
+.slide{background:#fff;color:#222;border-radius:10px;box-shadow:var(--shadow);margin:22px auto;position:relative;overflow:hidden}
+.slide .tbox{position:absolute;overflow:hidden;line-height:1.35;white-space:pre-wrap;word-break:break-word}
+.slide .tbox[contenteditable="true"]:hover{outline:1.5px dashed #b3541e}
+.slide .tbox:focus{outline:2px solid #b3541e}
+.slide img{position:absolute;object-fit:contain}
+.slideno{text-align:center;color:var(--muted);font-size:12px}
+
+.ziplist{max-width:860px;margin:24px auto;padding:0 18px 50px}
+.zipitem{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:10px 14px;margin-bottom:8px}
+.zipitem .zn{flex:1;word-break:break-all;font-size:14px}
+.zipitem .zs{color:var(--muted);font-size:12px;white-space:nowrap}
+.hex{font-family:Consolas,monospace;font-size:12.5px;line-height:1.7;white-space:pre;overflow:auto;padding:22px;background:var(--code-bg);color:var(--code-ink);min-height:100%}
+.banner{margin:14px 18px 0;padding:11px 16px;border-radius:12px;background:var(--accent-soft);border:1px solid var(--line);font-size:13.5px;line-height:1.7;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.banner button{border:1px solid var(--accent);color:var(--accent);background:var(--panel);border-radius:8px;padding:4px 12px}
+.chapnav{display:flex;gap:6px;flex-wrap:wrap;padding:12px 18px 0;max-width:860px;margin:0 auto}
+.chapnav button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 13px;font-size:12.5px;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chapnav button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.fontsample{font-size:calc(42px * var(--font-scale));line-height:1.5;text-align:center;padding:40px 30px;outline:none}
+.nbcell{border:1px solid var(--line);border-radius:12px;margin:14px 0;overflow:hidden}
+.nbcell .tag{font-size:11px;letter-spacing:1px;color:var(--muted);background:var(--panel2);padding:5px 12px}
+.nbcell pre{margin:0;border-radius:0}
+.toast{position:fixed;bottom:48px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:11px 22px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:99;box-shadow:var(--shadow);max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.modal{position:fixed;inset:0;background:rgba(20,15,8,.5);display:none;place-items:center;z-index:80;padding:18px}
+.modal.show{display:grid}
+.modal .box{background:var(--panel);border-radius:18px;max-width:680px;width:100%;max-height:86vh;overflow:auto;padding:28px 32px;line-height:1.85;box-shadow:var(--shadow)}
+.modal h2{margin-top:0}
+.modal table{border-collapse:collapse;width:100%;font-size:13.5px}
+.modal td,.modal th{border:1px solid var(--line);padding:7px 10px;text-align:left}
+
+#dropOverlay{position:fixed;inset:0;z-index:90;display:none;place-items:center;background:rgba(38,28,16,.55);backdrop-filter:blur(2px)}
+#dropOverlay.show{display:grid}
+#dropOverlay .inner{border:3px dashed #fff;border-radius:26px;padding:56px 70px;text-align:center;color:#fff;font-size:26px;font-weight:800;background:rgba(179,84,30,.35)}
+#dropOverlay .inner small{display:block;font-size:15px;font-weight:500;margin-top:10px;opacity:.92}
+#menuPanel{position:fixed;top:58px;left:0;bottom:0;width:min(430px,94vw);background:var(--panel);border-right:1px solid var(--line);box-shadow:var(--shadow);z-index:60;transform:translateX(-105%);transition:transform .22s;overflow-y:auto;padding:16px 16px 30px}
+#menuPanel.show{transform:none}
+#menuPanel h3{margin:16px 2px 9px;font-size:12px;letter-spacing:2px;color:var(--muted)}
+#menuPanel h3:first-child{margin-top:2px}
+.toolgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.toolcard{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:13px;padding:12px;text-align:left;transition:.15s}
+.toolcard:hover{border-color:var(--accent);transform:translateY(-1px)}
+.toolcard .ti{font-size:21px}
+.toolcard .tt{font-weight:700;font-size:14px;margin:5px 0 3px}
+.toolcard .td{font-size:11.5px;color:var(--muted);line-height:1.5}
+#recentList{max-height:230px;overflow-y:auto;padding:0 8px 8px}
+.recentitem{display:flex;gap:8px;align-items:center;padding:7px 8px;border-radius:9px;cursor:pointer;font-size:12.5px}
+.recentitem:hover{background:var(--panel2)}
+.recentitem .rn{flex:1;word-break:break-all;font-weight:600}
+.recentitem .rt{color:var(--muted);font-size:11px;white-space:nowrap}
+.toolform{display:flex;flex-direction:column;gap:11px;margin-top:12px}
+.toolform label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:5px}
+.toolform input,.toolform select,.toolform textarea{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px}
+.toolform .row{display:flex;gap:9px;flex-wrap:wrap}
+.diffline{font-family:Consolas,monospace;font-size:12.5px;padding:2px 9px;white-space:pre-wrap;word-break:break-all;border-radius:4px}
+.diffadd{background:rgba(31,111,91,.16)} .diffdel{background:rgba(179,60,30,.16);text-decoration:line-through}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px;margin:12px 0}
+.statbox{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.statbox b{display:block;font-size:21px;color:var(--accent)}
+.statbox span{font-size:11.5px;color:var(--muted)}
+@media(max-width:820px){
+  aside{display:none;position:fixed;z-index:40;height:calc(100% - 58px);box-shadow:var(--shadow)}
+  aside.open{display:flex}
+  .logo small{display:none}.logo{font-size:16px}
+  .hbtn{padding:7px 9px;font-size:13px}
+  #dropzone{margin:14px;padding:34px 16px}
+  .doc{padding:24px 18px 50px}
+  .split{flex-direction:column}.split>.pane+.pane{border-left:none;border-top:1px solid var(--line)}
+}
+@media print{header,aside,#toolbar,#statusbar{display:none!important}#layout{height:auto}#viewer{overflow:visible}.doc{box-shadow:none;max-width:none}}
+/* ===== 小说工坊 ===== */
+#novelStudio{position:fixed;inset:0;z-index:90;background:var(--bg);display:none;flex-direction:column}
+#novelStudio.show{display:flex}
+.nv-head{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+.nv-head b{font-size:17px}
+.nv-body{flex:1;display:grid;grid-template-columns:250px 1fr 330px;min-height:0}
+.nv-col{overflow:auto;padding:14px;border-right:1px solid var(--line)}
+.nv-col:last-child{border-right:0;border-left:1px solid var(--line)}
+.nv-col h4{margin:14px 0 8px;font-size:13px;color:var(--muted)}
+.nv-item{display:flex;align-items:center;gap:6px;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:13.5px}
+.nv-item.on{border-color:var(--accent);background:var(--panel)}
+.nv-item small{color:var(--muted);margin-left:auto;white-space:nowrap}
+.nv-ed{display:flex;flex-direction:column;padding:16px 22px;min-height:0}
+.nv-ed input.title{font-size:21px;font-weight:700;border:0;background:transparent;color:var(--ink);outline:0;padding:4px 0}
+.nv-ed textarea{flex:1;border:0;background:transparent;color:var(--ink);outline:0;resize:none;font-size:16.5px;line-height:1.95;font-family:Georgia,"Songti SC","SimSun",serif;padding:10px 2px}
+.nv-meta{display:flex;gap:14px;align-items:center;font-size:12.5px;color:var(--muted);padding-top:8px;border-top:1px solid var(--line);flex-wrap:wrap}
+.nv-bar{height:6px;background:var(--panel2);border-radius:3px;flex:1;min-width:80px;overflow:hidden}
+.nv-bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.nv-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.nv-tabs button{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:13px}
+.nv-tabs button.on{border-color:var(--accent);color:var(--accent);font-weight:700}
+.nv-card{border:1px solid var(--line);background:var(--panel2);border-radius:11px;padding:10px 12px;margin-bottom:8px;font-size:13px;line-height:1.7}
+.nv-card b{font-size:14px}
+.nv-card .ops{float:right}
+.nv-card .ops button{border:0;background:transparent;color:var(--muted);font-size:13px;padding:2px 4px}
+.nv-form{display:grid;gap:7px;margin-bottom:12px}
+.nv-form input,.nv-form textarea,.nv-form select{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;padding:8px 10px;font-size:13.5px;width:100%;box-sizing:border-box}
+.nv-form textarea{min-height:56px;resize:vertical}
+@media(max-width:980px){.nv-body{grid-template-columns:1fr;overflow:auto}.nv-col{border:0;overflow:visible}.nv-ed{min-height:60vh}}
+</style>
+</head>
+<body>
+<header>
+  <button class="hbtn iconbtn" id="menuBtn" title="文件列表">☰</button>
+  <div class="logo"><span class="mark">万</span><span>万象台<small>哥哥与千咲的工坊</small></span></div>
+  <button class="hbtn primary" id="openBtn">📂 打开文件</button>
+  <button class="hbtn" id="newBtn">✏️ 新建</button>
+  <button class="hbtn" id="toolsBtn">🧰 工具箱</button>
+  <div class="spacer"></div>
+  <button class="hbtn" id="saveBtn" disabled>💾 保存</button>
+  <button class="hbtn" id="saveAsBtn" disabled>另存为</button>
+  <button class="hbtn iconbtn" id="themeBtn" title="深色/浅色">🌙</button>
+  <button class="hbtn iconbtn" id="helpBtn" title="支持的格式与说明">?</button>
+  <input type="file" id="fileInput" multiple hidden>
+</header>
+<div id="layout">
+  <aside id="sidebar">
+    <h3>已打开的文件</h3>
+    <div id="fileList"><div style="padding:6px 8px;color:var(--muted);font-size:13px;line-height:1.8">还没有文件。<br>把文件拖进窗口，或点「打开文件」。</div></div>
+    <h3>最近打开（存在本机）</h3>
+    <div id="recentList"><div style="padding:4px 8px;color:var(--muted);font-size:12px">打开过的文件会出现在这里，关掉页面也能再打开。</div></div>
+    <div class="sidefoot">🔒 全部在本机浏览器里处理<br>不联网、不上传、不登录<br>拷到 U 盘、发到手机都能用</div>
+  </aside>
+  <main>
+    <div id="toolbar">
+      <span id="docTitle"></span><span id="docMeta"></span>
+      <div class="seg" id="modeSeg"></div>
+      <div class="spacer"></div>
+      <input id="searchBox" placeholder="🔍 查找…">
+      <button class="tbtn" id="zoomOut" title="缩小">A−</button>
+      <button class="tbtn" id="zoomIn" title="放大">A+</button>
+      <select class="tbtn" id="exportSel" title="导出为其他格式"></select>
+      <button class="tbtn" id="exportBtn">导出</button>
+      <button class="tbtn" id="printBtn" title="打印 / 存为 PDF">🖨</button>
+    </div>
+    <div id="viewer"></div>
+    <div id="statusbar"><span id="statusText">就绪 — 拖入任意文件试试</span><span class="spacer"></span><span id="countText"></span></div>
+  </main>
+</div>
+
+<div id="menuPanel">
+  <h3>创作</h3>
+  <div class="toolgrid">
+    <button class="toolcard" data-tool="novelStudio"><div class="ti">🖋️</div><div class="tt">小说工坊</div><div class="td">写小说：人物/伏笔/时间线/续写包</div></button>
+  </div>
+  <h3>打开</h3>
+  <div class="toolgrid">
+    <button class="toolcard" data-tool="open"><div class="ti">📂</div><div class="tt">打开文件</div><div class="td">可多选，Ctrl+O</div></button>
+    <button class="toolcard" data-tool="folder"><div class="ti">🗂️</div><div class="tt">打开整个文件夹</div><div class="td">里面的文件一次全进来</div></button>
+    <button class="toolcard" data-tool="new"><div class="ti">✏️</div><div class="tt">新建文件</div><div class="td">md / txt / csv / 代码…</div></button>
+    <button class="toolcard" data-tool="note"><div class="ti">📌</div><div class="tt">随手便签</div><div class="td">自动存本机，随手记</div></button>
+  </div>
+  <h3>批量处理（对左边已打开的文件）</h3>
+  <div class="toolgrid">
+    <button class="toolcard" data-tool="batchConvert"><div class="ti">🔄</div><div class="tt">批量转换</div><div class="td">全部转成一种格式，打包下载</div></button>
+    <button class="toolcard" data-tool="mergeDocs"><div class="ti">🧵</div><div class="tt">合并成一篇</div><div class="td">多个文档拼成一份 md</div></button>
+    <button class="toolcard" data-tool="packAll"><div class="ti">🗜️</div><div class="tt">打包下载全部</div><div class="td">已打开文件打成 zip</div></button>
+    <button class="toolcard" data-tool="renameAll"><div class="ti">🏷️</div><div class="tt">批量改名打包</div><div class="td">按序号统一命名</div></button>
+  </div>
+  <h3>PDF 工具</h3>
+  <div class="toolgrid">
+    <button class="toolcard" data-tool="pdfMerge"><div class="ti">📕</div><div class="tt">合并 PDF</div><div class="td">多个 PDF 拼成一个</div></button>
+    <button class="toolcard" data-tool="pdfSplit"><div class="ti">✂️</div><div class="tt">拆分 PDF</div><div class="td">抽出指定页另存</div></button>
+    <button class="toolcard" data-tool="pdfStamp"><div class="ti">🔢</div><div class="tt">加页码 / 水印</div><div class="td">每页自动编号</div></button>
+    <button class="toolcard" data-tool="pdfImages"><div class="ti">🖼️</div><div class="tt">PDF 转图片</div><div class="td">每页一张图打包</div></button>
+    <button class="toolcard" data-tool="pdfText"><div class="ti">📝</div><div class="tt">PDF 提取文字</div><div class="td">全文抽成可编辑 md</div></button>
+  </div>
+  <h3>图片工具</h3>
+  <div class="toolgrid">
+    <button class="toolcard" data-tool="imageTools"><div class="ti">🎨</div><div class="tt">压缩 / 改尺寸</div><div class="td">也能单图转 PDF</div></button>
+    <button class="toolcard" data-tool="batchImage"><div class="ti">🗜️</div><div class="tt">批量压缩图片</div><div class="td">已打开图片一次压完</div></button>
+    <button class="toolcard" data-tool="imageStitch"><div class="ti">🧩</div><div class="tt">多图拼接长图</div><div class="td">截图竖着拼成长图</div></button>
+    <button class="toolcard" data-tool="imageWatermark"><div class="ti">💧</div><div class="tt">图片加水印</div><div class="td">斜排文字，防盗图</div></button>
+    <button class="toolcard" data-tool="imagesToPdf"><div class="ti">📄</div><div class="tt">多图合并 PDF</div><div class="td">图片按顺序成册</div></button>
+  </div>
+  <h3>表格数据</h3>
+  <div class="toolgrid">
+    <button class="toolcard" data-tool="tableTools"><div class="ti">📊</div><div class="tt">表格体检</div><div class="td">统计、空值、去重行</div></button>
+    <button class="toolcard" data-tool="chartTool"><div class="ti">📈</div><div class="tt">表格变图表</div><div class="td">柱状 / 折线 / 饼图</div></button>
+    <button class="toolcard" data-tool="tableMerge"><div class="ti">🧵</div><div class="tt">多表合并</div><div class="td">多个表拼成一张总表</div></button>
+    <button class="toolcard" data-tool="tableSplit"><div class="ti">✂️</div><div class="tt">按列拆分表</div><div class="td">按仓库/品类拆文件</div></button>
+    <button class="toolcard" data-tool="pivotTool"><div class="ti">🧮</div><div class="tt">分组汇总</div><div class="td">按列分组求和计数</div></button>
+    <button class="toolcard" data-tool="columnTool"><div class="ti">🗂️</div><div class="tt">选列与筛选</div><div class="td">只留需要的列和行</div></button>
+  </div>
+  <h3>文档文本</h3>
+  <div class="toolgrid">
+    <button class="toolcard" data-tool="textTools"><div class="ti">🧹</div><div class="tt">文本清理</div><div class="td">查找替换、去空行去重</div></button>
+    <button class="toolcard" data-tool="diff"><div class="ti">⚖️</div><div class="tt">两份文件对比</div><div class="td">逐行看改了哪里</div></button>
+    <button class="toolcard" data-tool="batchReplace"><div class="ti">🔁</div><div class="tt">批量查找替换</div><div class="td">已打开文档一次全改</div></button>
+    <button class="toolcard" data-tool="outlineTool"><div class="ti">📑</div><div class="tt">提取目录大纲</div><div class="td">标题层级一键抽出</div></button>
+    <button class="toolcard" data-tool="readAloud"><div class="ti">🔊</div><div class="tt">朗读当前文件</div><div class="td">文字读给你听</div></button>
+    <button class="toolcard" data-tool="subtitleTool"><div class="ti">🎬</div><div class="tt">字幕处理</div><div class="td">时间轴平移、转纯文本</div></button>
+  </div>
+  <h3>核验与传输</h3>
+  <div class="toolgrid">
+    <button class="toolcard" data-tool="fileCheck"><div class="ti">🩺</div><div class="tt">文件体检</div><div class="td">真实格式、指纹查验</div></button>
+    <button class="toolcard" data-tool="duplicateFinder"><div class="ti">👥</div><div class="tt">重复文件查找</div><div class="td">内容相同的一眼看出</div></button>
+    <button class="toolcard" data-tool="splitFile"><div class="ti">🧱</div><div class="tt">大文件切块/合并</div><div class="td">切小块方便传输</div></button>
+    <button class="toolcard" data-tool="unpackTool"><div class="ti">📦</div><div class="tt">万能解包</div><div class="td">zip/tar/gz 直接解，rar/7z 有桌面版</div></button>
+    <button class="toolcard" data-tool="allUnpack"><div class="ti">👑</div><div class="tt">AllUnpack 桌面版</div><div class="td">哥哥亲手做的解包神器</div></button>
+    <button class="toolcard" data-tool="qr"><div class="ti">▦</div><div class="tt">二维码生成</div><div class="td">网址文字变二维码</div></button>
+  </div>
+  <h3>链接与娱乐</h3>
+  <div class="toolgrid">
+    <button class="toolcard" data-tool="videoLink"><div class="ti">🔗</div><div class="tt">链接下视频</div><div class="td">识别平台，直链直接下</div></button>
+    <button class="toolcard" data-tool="game2048"><div class="ti">🎲</div><div class="tt">2048</div><div class="td">摸鱼小游戏</div></button>
+    <button class="toolcard" data-tool="gameSnake"><div class="ti">🐍</div><div class="tt">贪吃蛇</div><div class="td">经典款</div></button>
+    <button class="toolcard" data-tool="wallpaper"><div class="ti">🌌</div><div class="tt">随机壁纸</div><div class="td">生成专属桌面壁纸</div></button>
+  </div>
+  <h3>界面</h3>
+  <div class="toolgrid">
+    <button class="toolcard" data-tool="fullscreen"><div class="ti">⛶</div><div class="tt">全屏阅读</div><div class="td">沉浸看文件</div></button>
+    <button class="toolcard" data-tool="theme"><div class="ti">🌙</div><div class="tt">深色/浅色</div><div class="td">护眼切换</div></button>
+    <button class="toolcard" data-tool="sidebar"><div class="ti">☰</div><div class="tt">文件列表</div><div class="td">显示/隐藏左边栏</div></button>
+    <button class="toolcard" data-tool="help"><div class="ti">❓</div><div class="tt">格式说明</div><div class="td">支持什么、限制什么</div></button>
+    <button class="toolcard" data-tool="clearRecent"><div class="ti">🧽</div><div class="tt">清空最近记录</div><div class="td">删掉本机存的副本</div></button>
+  </div>
+</div>
+<div id="dropOverlay"><div class="inner">📥 松手就打开<small>支持多个文件，也支持整个文件夹</small></div></div>
+<div class="modal" id="toolModal"><div class="box"><h2 id="toolTitle"></h2><div id="toolBody"></div>
+<p style="text-align:right;margin-bottom:0"><button class="hbtn" onclick="document.getElementById('toolModal').classList.remove('show')">关闭</button></p></div></div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="helpModal"><div class="box">
+  <h2>万象台 · 哥哥与千咲的工坊</h2>
+  <p>一个文件就是全部应用。用浏览器打开它（双击即可），把任何文件拖进来就能看、能改、能另存。不联网、不上传、不装软件，电脑手机平板都能用。</p>
+  <table>
+    <tr><th>类别</th><th>格式</th><th>能做什么</th></tr>
+    <tr><td>文档</td><td>md、txt、docx、doc、rtf、odt、wps、epub、pdf、html</td><td>阅读、改字、另存；md 左右分屏实时预览；pdf 可提取文字改</td></tr>
+    <tr><td>表格</td><td>xlsx、xls、csv、tsv、ods、et</td><td>多工作表、点格子直接改、加行加列、存回 Excel/CSV</td></tr>
+    <tr><td>演示</td><td>pptx、odp、dps</td><td>逐页看、改文字、存回 pptx</td></tr>
+    <tr><td>数据/代码</td><td>json、xml、yaml、toml、ini、py、js、java、c、cpp、lua、sql、log、ipynb 等</td><td>编辑、格式化、查找</td></tr>
+    <tr><td>图片</td><td>png、jpg、gif、webp、bmp、svg、ico</td><td>查看、缩放、旋转、转格式另存；svg 可改源码</td></tr>
+    <tr><td>音视频</td><td>mp3、wav、ogg、mp4、webm、mov</td><td>直接播放</td></tr>
+    <tr><td>压缩包</td><td>zip、jar、apk 结构</td><td>看里面有什么、点开里面的文件、增删后重新打包</td></tr>
+    <tr><td>其他</td><td>字体 ttf/otf/woff、eml 邮件、ics 日历、vcf 名片、obj 模型</td><td>预览/阅读</td></tr>
+    <tr><td>不认识的</td><td>任意二进制</td><td>十六进制 + 可读文字提取，不会打不开</td></tr>
+  </table>
+  <p><b>保存说明：</b>用 Chrome/Edge 点「打开文件」选的文件，改完按 Ctrl+S 或「保存」可直接写回原文件；拖进来的文件保存时会下载一份新文件（浏览器安全规则，不让网页悄悄改你硬盘）。</p>
+  <p><b>老实话：</b>极少数专有格式（加密文件、老版 .doc/.ppt 的复杂排版、psd 图层、rar/7z 压缩）浏览器里无法完整还原，会以提取文字/结构的方式打开。加密文件请先在原软件里解除密码。</p>
+  <p style="text-align:right"><button class="hbtn primary" onclick="document.getElementById('helpModal').classList.remove('show')">知道了</button></p>
+</div></div>
+<script>/*__LIB_MARKED__*/</script>
+<script>/*__LIB_PURIFY__*/</script>
+<script>/*__LIB_MAMMOTH__*/</script>
+<script>/*__LIB_XLSX__*/</script>
+<script>/*__LIB_JSZIP__*/</script>
+<script>/*__LIB_PDF__*/</script>
+<script>/*__LIB_PDFLIB__*/</script>
+<script>/*__LIB_QR__*/</script>
+<script>window.__ALLUNPACK_B64="__ALLUNPACK_B64__";</script>
+<script>window.__PDF_WORKER_B64="__PDF_WORKER_B64__";</script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const viewer=$("#viewer"), fileList=$("#fileList");
+let docs=[], activeId=null, uid=1, fontScale=1;
+const active=()=>docs.find(d=>d.id===activeId)||null;
+function toast(msg,ms=2600){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),ms);}
+function status(msg,ok){const s=$("#statusText");s.textContent=msg;s.className=ok?"ok":"";}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function fmtSize(n){if(n==null)return"";if(n<1024)return n+" B";if(n<1048576)return (n/1024).toFixed(1)+" KB";return (n/1048576).toFixed(2)+" MB";}
+function extOf(name){const m=/\.([^.\\/]+)$/.exec(name||"");return m?m[1].toLowerCase():"";}
+function baseOf(name){return (name||"未命名").replace(/\.[^.]+$/,"");}
+const ICONS={markdown:"📝",text:"📄",code:"💻",html:"🌐",csv:"🧮",sheet:"📊",docx:"📘",pptx:"📙",pdf:"📕",image:"🖼️",audio:"🎵",video:"🎬",zip:"🗜️",archive:"📦",epub:"📚",odt:"📘",rtf:"📄",svg:"🎨",font:"🔤",binary:"🧩",notebook:"📓",eml:"✉️"};
+const TEXT_EXTS=new Set("txt text log ini cfg conf properties env reg bat cmd sh bash zsh ps1 vbs ahk srt ass vtt lrc diff patch gitignore dockerignore editorconfig license readme nfo diz url webloc desktop service timer socket mount automount path slice scope device nspawn target cue m3u pls torrent metafile".split(" "));
+const CODE_EXTS=new Set("py pyw js mjs cjs ts tsx jsx vue java kt kts scala groovy c h cpp cxx hpp cs go rs rb php pl pm lua r jl swift m mm dart ex exs erl hrl hs lhs clj cljs fs fsx vb pas d nim zig v sv sql graphql proto thrift sol move cairo asm s f90 for cob cbl ada awk sed tcl tk vim el lisp scm ss rkt ml sml ocaml elm purs idr agda leanv".split(" "));
+const DATA_EXTS=new Set("json json5 jsonc xml xaml yaml yml toml csv tsv psv ics vcf eml".split(" "));
+const IMG_EXTS=new Set("png jpg jpeg gif webp bmp ico avif tif tiff heic heif jfif pjpeg pjp apng".split(" "));
+const AUD_EXTS=new Set("mp3 wav ogg oga flac m4a aac opus wma aiff mid midi".split(" "));
+const VID_EXTS=new Set("mp4 webm mov mkv avi m4v 3gp ogv mpg mpeg wmv flv".split(" "));
+function decodeText(buf){
+  const u8=new Uint8Array(buf);
+  if(u8[0]===0xEF&&u8[1]===0xBB&&u8[2]===0xBF)return new TextDecoder("utf-8").decode(buf);
+  if(u8[0]===0xFF&&u8[1]===0xFE)return new TextDecoder("utf-16le").decode(buf);
+  if(u8[0]===0xFE&&u8[1]===0xFF)return new TextDecoder("utf-16be").decode(buf);
+  try{return new TextDecoder("utf-8",{fatal:true}).decode(buf);}catch(e){}
+  for(const enc of ["gb18030","big5","shift_jis","euc-kr","windows-1252"]){
+    try{const t=new TextDecoder(enc,{fatal:true}).decode(buf);if(!t.includes("�"))return t;}catch(e){}
+  }
+  return new TextDecoder("utf-8").decode(buf);
+}
+function isProbablyText(buf){
+  const u8=new Uint8Array(buf.slice(0,8192));let bad=0;
+  for(const b of u8){if(b===0)return false;if(b<9||(b>13&&b<32))bad++;}
+  return bad/Math.max(1,u8.length)<0.02;
+}
+async function openFiles(fileObjs){
+  for(const fo of fileObjs){
+    try{await openOne(fo.file,fo.handle||null);}catch(err){console.error(err);toast("打开失败："+(fo.file?fo.file.name:"")+" — "+err.message,4200);}
+  }
+}
+async function openOne(file,handle,innerName){
+  const name=innerName||file.name||"未命名";
+  const ext=extOf(name);
+  const buf=await file.arrayBuffer();
+  const u8=new Uint8Array(buf.slice(0,8));
+  const magic=String.fromCharCode(...u8.slice(0,4));
+  const doc={id:uid++,name,ext,size:file.size,mime:file.type||"",handle:handle||null,buf,file,dirty:false,mode:"preview",kind:"binary",text:"",html:"",extra:{}};
+  const head=[...u8];
+  const isTar=buf.byteLength>262&&String.fromCharCode(...new Uint8Array(buf.slice(257,262)))=="ustar";
+  if(magic.startsWith("%PDF"))doc.kind="pdf";
+  else if(head[0]===0x52&&head[1]===0x61&&head[2]===0x72&&head[3]===0x21){doc.kind="archive";doc.extra.fmt="RAR";}
+  else if(head[0]===0x37&&head[1]===0x7A&&head[2]===0xBC&&head[3]===0xAF){doc.kind="archive";doc.extra.fmt="7-Zip";}
+  else if(head[0]===0x1F&&head[1]===0x8B){doc.kind="archive";doc.extra.fmt="GZip";}
+  else if(head[0]===0x42&&head[1]===0x5A&&head[2]===0x68){doc.kind="archive";doc.extra.fmt="BZip2";}
+  else if(head[0]===0xFD&&head[1]===0x37&&head[2]===0x7A){doc.kind="archive";doc.extra.fmt="XZ";}
+  else if(head[0]===0x28&&head[1]===0xB5&&head[2]===0x2F&&head[3]===0xFD){doc.kind="archive";doc.extra.fmt="Zstandard";}
+  else if(magic==="MSCF"){doc.kind="archive";doc.extra.fmt="Windows CAB";}
+  else if(isTar){doc.kind="archive";doc.extra.fmt="TAR";}
+  else if(u8[0]===0x50&&u8[1]===0x4B){await sniffZip(doc);}
+  else if(ext==="pdf")doc.kind="pdf";
+  else if(["docx","docm","wps"].includes(ext))doc.kind="docx";
+  else if(["xlsx","xlsm","xlsb","xls","ods","et","fods"].includes(ext))doc.kind="sheet";
+  else if(["pptx","pptm","dps"].includes(ext))doc.kind="pptx";
+  else if(["odt","ott"].includes(ext))doc.kind="odt";
+  else if(["odp","otp"].includes(ext))doc.kind="odp";
+  else if(ext==="epub")doc.kind="epub";
+  else if(["zip","jar","war","ear","apk","ipa","cbz","xpi","vsix","nupkg","whl","egg","kmz","skp"].includes(ext))doc.kind="zip";
+  else if(["rar","7z","tar","gz","tgz","bz2","tbz2","tbz","xz","txz","zst","tzst","cab","iso","img","wim","swm","esd","lzma","arj","lzh","lha","cpio","deb","rpm","001"].includes(ext)){doc.kind="archive";doc.extra.fmt=ext.toUpperCase();}
+  else if(["md","markdown","mdown","mkd","mdx"].includes(ext))doc.kind="markdown";
+  else if(["html","htm","xhtml","mhtml","mht"].includes(ext))doc.kind="html";
+  else if(ext==="svg")doc.kind="svg";
+  else if(["csv","tsv","psv"].includes(ext))doc.kind="csv";
+  else if(ext==="ipynb")doc.kind="notebook";
+  else if(ext==="rtf")doc.kind="rtf";
+  else if(ext==="eml")doc.kind="eml";
+  else if(IMG_EXTS.has(ext)||(file.type||"").startsWith("image/"))doc.kind="image";
+  else if(AUD_EXTS.has(ext)||(file.type||"").startsWith("audio/"))doc.kind="audio";
+  else if(VID_EXTS.has(ext)||(file.type||"").startsWith("video/"))doc.kind="video";
+  else if(["ttf","otf","woff","woff2"].includes(ext))doc.kind="font";
+  else if(CODE_EXTS.has(ext))doc.kind="code";
+  else if(DATA_EXTS.has(ext)||TEXT_EXTS.has(ext))doc.kind="text";
+  else if(isProbablyText(buf))doc.kind="text";
+  else doc.kind="binary";
+  if(["markdown","text","code","html","svg","csv","notebook","rtf","eml"].includes(doc.kind)){
+    doc.text=decodeText(buf);
+    if(doc.kind==="markdown"||doc.kind==="html"||doc.kind==="svg"||doc.kind==="csv")doc.mode="split";
+    if(doc.kind==="code"||doc.kind==="text")doc.mode="edit";
+    checkDraft(doc);
+  }
+  if(doc.kind==="image"||doc.kind==="audio"||doc.kind==="video"||doc.kind==="pdf"||doc.kind==="font"){
+    doc.url=URL.createObjectURL(file);
+  }
+  docs.push(doc);activeId=doc.id;saveRecent(doc);
+  renderTabs();await renderDoc();
+  status("已打开 "+name+"（"+fmtSize(doc.size)+"）",true);
+  return doc;
+}
+async function sniffZip(doc){
+  try{
+    const zip=await JSZip.loadAsync(doc.buf);
+    doc.extra.zip=zip;
+    const names=Object.keys(zip.files);
+    if(names.includes("word/document.xml"))doc.kind="docx";
+    else if(names.includes("xl/workbook.xml"))doc.kind="sheet";
+    else if(names.includes("ppt/presentation.xml"))doc.kind="pptx";
+    else if(names.includes("META-INF/container.xml")&&names.some(n=>n.endsWith(".opf")))doc.kind="epub";
+    else if(names.includes("content.xml")){
+      const mt=names.includes("mimetype")?await zip.file("mimetype").async("string"):"";
+      if(mt.includes("spreadsheet"))doc.kind="sheet";
+      else if(mt.includes("presentation"))doc.kind="odp";
+      else doc.kind="odt";
+    }
+    else doc.kind="zip";
+  }catch(e){doc.kind="zip";}
+}
+function checkDraft(doc){
+  try{
+    const key="suikai-draft:"+doc.name+":"+doc.size;
+    const draft=localStorage.getItem(key);
+    if(draft&&draft!==doc.text)doc.extra.draft=draft;
+    doc.extra.draftKey=key;
+  }catch(e){}
+}
+function saveDraft(doc){
+  try{if(doc.extra.draftKey&&doc.text.length<2000000)localStorage.setItem(doc.extra.draftKey,doc.text);}catch(e){}
+}
+function markDirty(doc){if(!doc.dirty){doc.dirty=true;renderTabs();updateSaveBtns();}saveDraft(doc);}
+function renderTabs(){
+  if(!docs.length){fileList.innerHTML='<div style="padding:6px 8px;color:var(--muted);font-size:13px;line-height:1.8">还没有文件。<br>把文件拖进窗口，或点「打开文件」。</div>';return;}
+  fileList.innerHTML=docs.map(d=>
+    '<div class="fileitem'+(d.id===activeId?" active":"")+'" data-id="'+d.id+'">'+
+    '<span class="fic">'+(ICONS[d.kind]||"📄")+'</span>'+
+    '<span style="min-width:0"><div class="fname">'+esc(d.name)+(d.dirty?' <span class="dotdirty">●</span>':"")+'</div>'+
+    '<div class="fmeta">'+esc(kindLabel(d))+" · "+fmtSize(d.size)+'</div></span>'+
+    '<button class="close" data-close="'+d.id+'" title="关闭">✕</button></div>').join("");
+  $$("#fileList .fileitem").forEach(el=>el.addEventListener("click",async e=>{
+    if(e.target.dataset.close)return;
+    activeId=+el.dataset.id;renderTabs();await renderDoc();
+    if(innerWidth<=820)$("#sidebar").classList.remove("open");
+  }));
+  $$("#fileList [data-close]").forEach(b=>b.addEventListener("click",e=>{
+    e.stopPropagation();closeDoc(+b.dataset.close);
+  }));
+}
+function kindLabel(d){
+  return {markdown:"Markdown",text:"文本",code:"代码",html:"网页",csv:"表格文本",sheet:"电子表格",docx:"Word 文档",pptx:"演示文稿",pdf:"PDF",image:"图片",audio:"音频",video:"视频",zip:"压缩包",archive:"压缩包",epub:"电子书",odt:"文档",odp:"演示",rtf:"RTF 文档",svg:"矢量图",font:"字体",binary:"二进制",notebook:"Notebook",eml:"邮件"}[d.kind]||d.kind;
+}
+async function closeDoc(id){
+  const d=docs.find(x=>x.id===id);if(!d)return;
+  if(d.dirty&&!confirm("「"+d.name+"」有未保存的修改，确定关闭吗？"))return;
+  if(d.url)URL.revokeObjectURL(d.url);
+  docs=docs.filter(x=>x.id!==id);
+  if(activeId===id)activeId=docs.length?docs[docs.length-1].id:null;
+  renderTabs();await renderDoc();
+}
+
+const MODES={
+  markdown:[["preview","阅读"],["split","分屏"],["edit","编辑"]],
+  html:[["preview","预览"],["split","分屏"],["edit","源码"]],
+  svg:[["preview","预览"],["split","分屏"],["edit","源码"]],
+  csv:[["grid","表格"],["edit","原文"]],
+  text:[["preview","阅读"],["edit","编辑"]],
+  code:[["edit","编辑"],["preview","阅读"]],
+  docx:[["preview","阅读"],["edit","编辑"]],
+  odt:[["preview","阅读"],["edit","编辑"]],
+  rtf:[["preview","阅读"],["edit","编辑"]],
+  pptx:[["preview","放映"],["edit","改文字"]],
+  odp:[["preview","阅读"],["edit","改文字"]],
+  pdf:[["preview","阅读"],["text","提取文字"]],
+  epub:[["preview","阅读"],["edit","改源码"]],
+  notebook:[["preview","阅读"],["edit","源码"]],
+  eml:[["preview","阅读"],["edit","原文"]],
+  sheet:[["grid","表格"]],image:[["preview","查看"]],audio:[["preview","播放"]],
+  video:[["preview","播放"]],zip:[["preview","内容"]],archive:[["preview","解包"]],font:[["preview","试字"]],binary:[["preview","结构"]]
+};
+const EXPORTS={
+  markdown:[["md","Markdown (.md)"],["html","网页 (.html)"],["docx","Word (.docx)"],["txt","纯文本 (.txt)"]],
+  text:[["txt","纯文本 (.txt)"],["md","Markdown (.md)"],["html","网页 (.html)"],["docx","Word (.docx)"]],
+  code:[["orig","原格式"],["txt","纯文本 (.txt)"],["html","网页 (.html)"]],
+  html:[["html","网页 (.html)"],["txt","纯文本 (.txt)"],["docx","Word (.docx)"]],
+  svg:[["svg","SVG (.svg)"],["png","PNG 图片"],["html","网页 (.html)"]],
+  csv:[["csv","CSV"],["xlsx","Excel (.xlsx)"],["tsv","TSV"],["json","JSON"],["md","Markdown 表格"]],
+  sheet:[["xlsx","Excel (.xlsx)"],["csv","CSV（当前表）"],["json","JSON（当前表）"],["html","网页表格"]],
+  docx:[["docx","Word (.docx)"],["html","网页 (.html)"],["md","Markdown (.md)"],["txt","纯文本 (.txt)"]],
+  odt:[["docx","Word (.docx)"],["html","网页 (.html)"],["txt","纯文本 (.txt)"]],
+  rtf:[["txt","纯文本 (.txt)"],["docx","Word (.docx)"],["html","网页 (.html)"]],
+  pptx:[["pptx","PowerPoint (.pptx)"],["txt","全部文字 (.txt)"],["md","Markdown (.md)"]],
+  odp:[["txt","全部文字 (.txt)"],["md","Markdown (.md)"]],
+  pdf:[["pdf","原 PDF"],["txt","提取文字 (.txt)"],["md","提取文字 (.md)"]],
+  epub:[["epub","EPUB 电子书"],["txt","全部文字 (.txt)"],["html","网页 (.html)"]],
+  notebook:[["ipynb","Notebook (.ipynb)"],["md","Markdown (.md)"],["py","Python 脚本 (.py)"]],
+  eml:[["eml","邮件 (.eml)"],["txt","纯文本 (.txt)"]],
+  image:[["orig","原图"],["png","PNG"],["jpg","JPG"],["webp","WebP"]],
+  audio:[["orig","原文件"]],video:[["orig","原文件"]],font:[["orig","原字体"]],
+  zip:[["zip","重新打包 (.zip)"]],archive:[["orig","原文件"],["zip","解包后打包 (.zip)"]],binary:[["orig","原文件"],["txt","提取文字 (.txt)"]]
+};
+function updateToolbar(){
+  const d=active(),tb=$("#toolbar");
+  if(!d){tb.classList.remove("show");updateSaveBtns();$("#countText").textContent="";return;}
+  tb.classList.add("show");
+  $("#docTitle").textContent=d.name;
+  $("#docMeta").textContent=kindLabel(d)+" · "+fmtSize(d.size)+(d.dirty?" · 未保存 ●":"");
+  const modes=MODES[d.kind]||[["preview","阅读"]];
+  if(!modes.some(m=>m[0]===d.mode))d.mode=modes[0][0];
+  $("#modeSeg").innerHTML=modes.map(m=>'<button data-mode="'+m[0]+'" class="'+(d.mode===m[0]?"on":"")+'">'+m[1]+"</button>").join("");
+  $$("#modeSeg button").forEach(b=>b.addEventListener("click",async()=>{syncFromView(d);d.mode=b.dataset.mode;updateToolbar();await renderDoc(true);}));
+  const ex=EXPORTS[d.kind]||[["orig","原文件"]];
+  $("#exportSel").innerHTML=ex.map(e=>'<option value="'+e[0]+'">'+esc(e[1])+"</option>").join("");
+  updateSaveBtns();updateCount(d);
+}
+function updateSaveBtns(){
+  const d=active();
+  $("#saveBtn").disabled=!d;$("#saveAsBtn").disabled=!d;
+  $("#saveBtn").textContent=d&&d.handle?"💾 保存到原文件":"💾 保存副本";
+}
+function updateCount(d){
+  const el=$("#countText");
+  if(!d){el.textContent="";return;}
+  if(d.text){const chars=d.text.replace(/\s/g,"").length;const lines=d.text.split("\n").length;el.textContent=chars.toLocaleString()+" 字 · "+lines.toLocaleString()+" 行";}
+  else el.textContent="";
+}
+async function renderDoc(keepScroll){
+  const d=active();
+  updateToolbar();
+  if(!d){renderHome();return;}
+  const st=keepScroll?viewer.scrollTop:0;
+  viewer.innerHTML='<div style="padding:60px;text-align:center;color:var(--muted)">正在打开 '+esc(d.name)+" …</div>";
+  try{
+    if(d.kind==="markdown")renderMarkdown(d);
+    else if(d.kind==="html")renderHtmlDoc(d);
+    else if(d.kind==="svg")renderSvg(d);
+    else if(d.kind==="csv")renderCsv(d);
+    else if(d.kind==="sheet")await renderSheet(d);
+    else if(d.kind==="docx")await renderDocx(d);
+    else if(d.kind==="pptx")await renderPptx(d);
+    else if(d.kind==="odt"||d.kind==="odp")await renderOdf(d);
+    else if(d.kind==="pdf")await renderPdf(d);
+    else if(d.kind==="epub")await renderEpub(d);
+    else if(d.kind==="zip")await renderZip(d);
+    else if(d.kind==="archive")await renderArchive(d);
+    else if(d.kind==="image")renderImage(d);
+    else if(d.kind==="audio"||d.kind==="video")renderMedia(d);
+    else if(d.kind==="font")await renderFont(d);
+    else if(d.kind==="notebook")renderNotebook(d);
+    else if(d.kind==="rtf")renderRtf(d);
+    else if(d.kind==="eml")renderEml(d);
+    else if(d.kind==="binary")renderBinary(d);
+    else renderText(d);
+  }catch(err){
+    console.error(err);
+    viewer.innerHTML='<div class="banner">⚠️ 这个文件用常规方式没打开（'+esc(err.message)+'）。已切换到结构视图，至少能看到里面的文字。</div>';
+    renderBinary(d,true);
+  }
+  if(d.extra.draft&&!d.extra.draftShown){
+    d.extra.draftShown=true;
+    const b=document.createElement("div");b.className="banner";
+    b.innerHTML="📝 发现上次没保存的修改草稿，要恢复吗？";
+    const yes=document.createElement("button");yes.textContent="恢复草稿";
+    yes.onclick=async()=>{d.text=d.extra.draft;d.extra.draft=null;markDirty(d);await renderDoc();toast("草稿已恢复");};
+    const no=document.createElement("button");no.textContent="不用了";
+    no.onclick=()=>{try{localStorage.removeItem(d.extra.draftKey);}catch(e){}b.remove();};
+    b.append(yes,no);viewer.prepend(b);
+  }
+  viewer.scrollTop=st;
+  updateCount(d);
+}
+function renderHome(){
+  viewer.innerHTML=
+  '<div id="dropzone"><div class="bigicon">🗂️</div>'+
+  '<h1>什么文件，拖进来就能开</h1>'+
+  '<p>不用再为一个 .md 装 WPS、为一个 .docx 找 Office。把文件拖到这个窗口里，或者点左上角「打开文件」，立刻阅读、修改、另存。全部在本机处理，不联网、不上传。</p>'+
+  '<div class="fmtgrid">'+
+  ["<b>md</b> Markdown","<b>docx / doc / wps</b> 文档","<b>xlsx / csv</b> 表格","<b>pptx</b> 演示","<b>pdf</b>","<b>txt / json / 代码</b>","<b>html</b> 网页","<b>png / jpg / svg</b> 图片","<b>mp3 / mp4</b> 音视频","<b>zip</b> 压缩包","<b>epub</b> 电子书","<b>rtf / odt / ods</b>","<b>字体 / 邮件 / 日历</b>","<b>不认识的也能开</b>"]
+  .map(f=>'<span class="fmt">'+f+"</span>").join("")+"</div>"+
+  '<div class="tips">💡 <b>三个小窍门</b><br>1. 可以一次拖多个文件进来，左边列表切换。<br>2. 改完按 <b>Ctrl+S</b> 保存；用「打开文件」按钮选的文件能直接写回原文件。<br>3. 把这个文件拷到 U 盘或发到手机，任何有浏览器的设备都能用，断网也行。</div>'+
+  "</div>";
+  status("就绪 — 拖入任意文件试试");
+const dz=$("#dropzone");if(dz){dz.style.cursor="pointer";dz.title="点这里选文件，或把文件拖进来";dz.addEventListener("click",pickFiles);}
+}
+function editorPane(d,onInput){
+  const ta=document.createElement("textarea");
+  ta.className="editor";ta.value=d.text;ta.spellcheck=false;ta.id="mainEditor";
+  ta.addEventListener("input",()=>{d.text=ta.value;markDirty(d);updateCount(d);if(onInput)onInput(ta.value);});
+  ta.addEventListener("keydown",e=>{
+    if(e.key==="Tab"){e.preventDefault();const s=ta.selectionStart;ta.setRangeText("  ",s,ta.selectionEnd,"end");ta.dispatchEvent(new Event("input"));}
+  });
+  return ta;
+}
+function mdToHtml(md){
+  try{return DOMPurify.sanitize(marked.parse(md||"",{breaks:true,gfm:true}));}
+  catch(e){return "<pre>"+esc(md)+"</pre>";}
+}
+function mdToolbar(d,ta){
+  const bar=document.createElement("div");bar.className="mdbar";
+  const items=[["B","加粗","**","**"],["I","斜体","*","*"],["H1","一级标题","# ",""],["H2","二级标题","## ",""],["• 列表","列表","- ",""],["1. 列表","编号列表","1. ",""],["❝ 引用","引用","> ",""],["`代码`","行内代码","`","`"],["链接","链接","[","]()"],["— 分隔线","分隔线","\n---\n",""],["表格","表格","\n| 列1 | 列2 |\n|---|---|\n|  |  |\n",""]];
+  for(const [label,title,pre,post] of items){
+    const b=document.createElement("button");b.textContent=label;b.title=title;
+    b.onclick=()=>{
+      const s=ta.selectionStart,e=ta.selectionEnd,sel=ta.value.slice(s,e)||"文字";
+      ta.setRangeText(pre+sel+post,s,e,"end");ta.focus();ta.dispatchEvent(new Event("input"));
+    };
+    bar.appendChild(b);
+  }
+  return bar;
+}
+function renderMarkdown(d){
+  viewer.innerHTML="";
+  if(d.mode==="preview"){
+    viewer.innerHTML='<div class="doc">'+mdToHtml(d.text)+"</div>";return;
+  }
+  const split=document.createElement("div");split.className="split";
+  const left=document.createElement("div");left.className="pane";left.style.display="flex";left.style.flexDirection="column";
+  const ta=editorPane(d,v=>{const p=$("#mdPreview");if(p)p.innerHTML=mdToHtml(v);});
+  left.append(mdToolbar(d,ta),ta);
+  split.appendChild(left);
+  if(d.mode==="split"){
+    const right=document.createElement("div");right.className="pane";
+    right.innerHTML='<div class="doc" id="mdPreview" style="box-shadow:none">'+mdToHtml(d.text)+"</div>";
+    split.appendChild(right);
+    ta.addEventListener("scroll",()=>{const r=ta.scrollTop/Math.max(1,ta.scrollHeight-ta.clientHeight);right.scrollTop=r*(right.scrollHeight-right.clientHeight);});
+  }
+  viewer.appendChild(split);
+}
+function renderText(d){
+  viewer.innerHTML="";
+  if(d.mode==="preview"){
+    let body=esc(d.text);
+    if(d.ext==="json"){try{body=esc(JSON.stringify(JSON.parse(d.text),null,2));}catch(e){}}
+    viewer.innerHTML='<div class="doc"><pre style="background:none;color:inherit;padding:0" class="plain">'+body+"</pre></div>";
+    return;
+  }
+  const wrap=document.createElement("div");wrap.style.height="100%";wrap.style.display="flex";wrap.style.flexDirection="column";
+  if(["json","xml","yaml","yml"].includes(d.ext)){
+    const bar=document.createElement("div");bar.className="mdbar";
+    const fb=document.createElement("button");fb.textContent="✨ 格式化";
+    fb.onclick=()=>{
+      try{
+        if(d.ext==="json")d.text=JSON.stringify(JSON.parse(d.text),null,2);
+        else if(d.ext==="xml")d.text=formatXml(d.text);
+        else{toast("YAML 保持原样最安全，未格式化");return;}
+        markDirty(d);renderDoc(true);toast("已格式化");
+      }catch(e){toast("格式有误，无法格式化："+e.message,4000);}
+    };
+    bar.appendChild(fb);
+    if(d.ext==="json"){
+      const vb=document.createElement("button");vb.textContent="✓ 检查 JSON";
+      vb.onclick=()=>{try{JSON.parse(d.text);toast("JSON 格式正确 ✓");}catch(e){toast("JSON 有误："+e.message,4500);}};
+      bar.appendChild(vb);
+    }
+    wrap.appendChild(bar);
+  }
+  wrap.appendChild(editorPane(d));
+  viewer.appendChild(wrap);
+}
+function formatXml(xml){
+  let out="",indent=0;
+  xml.replace(/>\s*</g,"><").split(/(<[^>]+>)/).filter(Boolean).forEach(node=>{
+    if(/^<\//.test(node))indent=Math.max(0,indent-1);
+    out+="  ".repeat(indent)+node.trim()+"\n";
+    if(/^<[^!?/][^>]*[^/]>$/.test(node)&&!/^<(br|hr|img|input|meta|link)/i.test(node))indent++;
+  });
+  return out.trim();
+}
+function renderHtmlDoc(d){
+  viewer.innerHTML="";
+  const makePreview=()=>{
+    const f=document.createElement("iframe");
+    f.style.cssText="width:100%;height:100%;border:none;background:#fff";
+    f.setAttribute("sandbox","allow-scripts allow-modals");
+    f.srcdoc=d.text;return f;
+  };
+  if(d.mode==="preview"){viewer.appendChild(makePreview());return;}
+  const split=document.createElement("div");split.className="split";
+  const left=document.createElement("div");left.className="pane";
+  let timer=null;
+  const ta=editorPane(d,v=>{clearTimeout(timer);timer=setTimeout(()=>{const f=$("#htmlFrame");if(f)f.srcdoc=v;},500);});
+  left.appendChild(ta);split.appendChild(left);
+  if(d.mode==="split"){
+    const right=document.createElement("div");right.className="pane";
+    const f=makePreview();f.id="htmlFrame";right.appendChild(f);split.appendChild(right);
+  }
+  viewer.appendChild(split);
+}
+function renderSvg(d){
+  viewer.innerHTML="";
+  const previewHtml='<div class="mediawrap"><div style="background:repeating-conic-gradient(#ddd 0% 25%,#fff 0% 50%) 0 0/22px 22px;padding:24px;border-radius:14px;max-width:100%"><img id="svgImg" style="max-width:min(760px,86vw)" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(d.text)+'"></div></div>';
+  if(d.mode==="preview"){viewer.innerHTML=previewHtml;return;}
+  const split=document.createElement("div");split.className="split";
+  const left=document.createElement("div");left.className="pane";
+  const ta=editorPane(d,v=>{const img=$("#svgImg");if(img)img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(v);});
+  left.appendChild(ta);split.appendChild(left);
+  if(d.mode==="split"){const right=document.createElement("div");right.className="pane";right.innerHTML=previewHtml;split.appendChild(right);}
+  viewer.appendChild(split);
+}
+
+function parseCsv(text,delim){
+  const rows=[];let row=[],cell="",q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){
+      if(c==='"'){if(text[i+1]==='"'){cell+='"';i++;}else q=false;}
+      else cell+=c;
+    }else if(c==='"')q=true;
+    else if(c===delim){row.push(cell);cell="";}
+    else if(c==="\n"){row.push(cell);rows.push(row);row=[];cell="";}
+    else if(c!=="\r")cell+=c;
+  }
+  if(cell!==""||row.length){row.push(cell);rows.push(row);}
+  return rows;
+}
+function toCsv(rows,delim){
+  return rows.map(r=>r.map(c=>{
+    c=String(c??"");
+    return (c.includes(delim)||c.includes('"')||c.includes("\n"))?'"'+c.replace(/"/g,'""')+'"':c;
+  }).join(delim)).join("\n");
+}
+function gridTable(rows,onChange){
+  const table=document.createElement("table");table.className="grid";
+  const cols=Math.max(1,...rows.map(r=>r.length));
+  const colName=i=>{let s="";i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;};
+  let html="<tr><th class='corner'></th>"+Array.from({length:cols},(_,i)=>"<th>"+colName(i)+"</th>").join("")+"</tr>";
+  rows.forEach((r,ri)=>{
+    html+="<tr><td class='rownum'>"+(ri+1)+"</td>";
+    for(let ci=0;ci<cols;ci++)html+='<td contenteditable="true" data-r="'+ri+'" data-c="'+ci+'">'+esc(r[ci]??"")+"</td>";
+    html+="</tr>";
+  });
+  table.innerHTML=html;
+  table.addEventListener("input",e=>{
+    const td=e.target.closest("td[data-r]");if(!td)return;
+    const r=+td.dataset.r,c=+td.dataset.c;
+    while(rows[r].length<=c)rows[r].push("");
+    rows[r][c]=td.innerText.replace(/\n$/,"");
+    onChange();
+  });
+  table.addEventListener("keydown",e=>{
+    if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();e.target.blur();}
+  });
+  return table;
+}
+function gridToolbar(buttons){
+  const bar=document.createElement("div");bar.className="mdbar";
+  for(const [label,fn] of buttons){
+    const b=document.createElement("button");b.textContent=label;b.onclick=fn;bar.appendChild(b);
+  }
+  return bar;
+}
+function renderCsv(d){
+  const delim=d.ext==="tsv"?"\t":d.ext==="psv"?"|":(d.text.split("\n")[0].includes("\t")&&!d.text.split("\n")[0].includes(",")?"\t":",");
+  d.extra.delim=delim;
+  viewer.innerHTML="";
+  if(d.mode==="edit"){
+    const wrap=document.createElement("div");wrap.style.height="100%";
+    wrap.appendChild(editorPane(d));viewer.appendChild(wrap);return;
+  }
+  if(!d.extra.rows||d.extra.rowsFrom!==d.text){d.extra.rows=parseCsv(d.text,delim);d.extra.rowsFrom=d.text;}
+  const rows=d.extra.rows;
+  const sync=()=>{d.text=toCsv(rows,delim);d.extra.rowsFrom=d.text;markDirty(d);updateCount(d);};
+  const wrap=document.createElement("div");wrap.style.height="100%";wrap.style.display="flex";wrap.style.flexDirection="column";
+  wrap.appendChild(gridToolbar([
+    ["＋ 加一行",()=>{rows.push(Array(Math.max(1,...rows.map(r=>r.length))).fill(""));sync();renderDoc(true);}],
+    ["＋ 加一列",()=>{rows.forEach(r=>r.push(""));sync();renderDoc(true);}],
+    ["－ 删最后一行",()=>{if(rows.length>1)rows.pop();sync();renderDoc(true);}],
+    ["共 "+rows.length+" 行",()=>{}]
+  ]));
+  const gw=document.createElement("div");gw.className="gridwrap";
+  gw.appendChild(gridTable(rows,sync));
+  wrap.appendChild(gw);viewer.appendChild(wrap);
+}
+async function renderSheet(d){
+  if(!d.extra.wb){
+    d.extra.wb=XLSX.read(d.buf,{type:"array",cellDates:true});
+    d.extra.sheet=d.extra.wb.SheetNames[0];
+    d.extra.sheetRows={};
+  }
+  const wb=d.extra.wb;
+  const getRows=name=>{
+    if(!d.extra.sheetRows[name]){
+      const ws=wb.Sheets[name];
+      d.extra.sheetRows[name]=XLSX.utils.sheet_to_json(ws,{header:1,defval:"",raw:false,dateNF:"yyyy-mm-dd"});
+      if(!d.extra.sheetRows[name].length)d.extra.sheetRows[name]=[[""]];
+    }
+    return d.extra.sheetRows[name];
+  };
+  const rows=getRows(d.extra.sheet);
+  viewer.innerHTML="";
+  const wrap=document.createElement("div");wrap.style.height="100%";wrap.style.display="flex";wrap.style.flexDirection="column";
+  const tabs=document.createElement("div");tabs.className="sheettabs";
+  wb.SheetNames.forEach(n=>{
+    const b=document.createElement("button");b.textContent=n;if(n===d.extra.sheet)b.className="on";
+    b.onclick=()=>{d.extra.sheet=n;renderDoc();};
+    tabs.appendChild(b);
+  });
+  wrap.appendChild(tabs);
+  const sync=()=>{markDirty(d);};
+  wrap.appendChild(gridToolbar([
+    ["＋ 加一行",()=>{rows.push(Array(Math.max(1,...rows.map(r=>r.length))).fill(""));sync();renderDoc(true);}],
+    ["＋ 加一列",()=>{rows.forEach(r=>r.push(""));sync();renderDoc(true);}],
+    ["－ 删最后一行",()=>{if(rows.length>1)rows.pop();sync();renderDoc(true);}],
+    ["⚠ 保存时公式会变成数值",()=>toast("为保证兼容，保存后公式将以计算结果保存",3500)]
+  ]));
+  const gw=document.createElement("div");gw.className="gridwrap";
+  gw.appendChild(gridTable(rows,sync));
+  wrap.appendChild(gw);viewer.appendChild(wrap);
+  status("工作表「"+d.extra.sheet+"」共 "+rows.length+" 行，点格子直接改");
+}
+function sheetRowsToWorkbook(d){
+  const wb=XLSX.utils.book_new();
+  for(const name of d.extra.wb.SheetNames){
+    const rows=d.extra.sheetRows[name]||XLSX.utils.sheet_to_json(d.extra.wb.Sheets[name],{header:1,defval:"",raw:false});
+    const typed=rows.map(r=>r.map(c=>{
+      if(typeof c==="string"&&c.trim()!==""&&/^-?\d+(\.\d+)?$/.test(c.trim()))return Number(c);
+      return c;
+    }));
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(typed),name.slice(0,31));
+  }
+  return wb;
+}
+async function renderDocx(d){
+  if(d.html===""&&!d.extra.loaded){
+    d.extra.loaded=true;
+    try{
+      const res=await mammoth.convertToHtml({arrayBuffer:d.buf});
+      d.html=res.value||"<p>（空文档）</p>";
+    }catch(e){
+      const txt=extractStrings(d.buf);
+      d.html=txt.split(/\n+/).filter(Boolean).map(p=>"<p>"+esc(p)+"</p>").join("")||"<p>没能解析出内容，可能是老版 .doc 或已加密。</p>";
+      toast("按提取文字方式打开（老格式或加密文件）",4000);
+    }
+  }
+  viewer.innerHTML='<div class="doc" id="docxBody" '+(d.mode==="edit"?'contenteditable="true" spellcheck="false"':"")+">"+DOMPurify.sanitize(d.html)+"</div>";
+  const body=$("#docxBody");
+  body.addEventListener("input",()=>{d.html=body.innerHTML;markDirty(d);});
+  if(d.mode==="edit")status("编辑模式：直接点文字改，Ctrl+S 保存。提醒：保存保留文字/标题/表格，图片与复杂排版可能丢失，建议另存副本");
+}
+async function parsePptx(d){
+  if(d.extra.slides)return d.extra.slides;
+  const zip=d.extra.zip||await JSZip.loadAsync(d.buf);d.extra.zip=zip;
+  let slideW=12192000,slideH=6858000;
+  try{
+    const pres=await zip.file("ppt/presentation.xml").async("string");
+    const m=/<p:sldSz[^>]*cx="(\d+)"[^>]*cy="(\d+)"/.exec(pres);
+    if(m){slideW=+m[1];slideH=+m[2];}
+  }catch(e){}
+  const names=Object.keys(zip.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n))
+    .sort((a,b)=>(+a.match(/\d+/)[0])-(+b.match(/\d+/)[0]));
+  const slides=[];
+  for(const name of names){
+    const xml=await zip.file(name).async("string");
+    const dom=new DOMParser().parseFromString(xml,"application/xml");
+    const rels={};
+    const relName=name.replace("ppt/slides/","ppt/slides/_rels/")+".rels";
+    if(zip.file(relName)){
+      const rdom=new DOMParser().parseFromString(await zip.file(relName).async("string"),"application/xml");
+      [...rdom.getElementsByTagName("Relationship")].forEach(r=>{
+        let target=r.getAttribute("Target")||"";
+        if(target.startsWith("../"))target="ppt/"+target.slice(3);
+        else if(!target.startsWith("ppt/"))target="ppt/slides/"+target;
+        rels[r.getAttribute("Id")]=target;
+      });
+    }
+    const shapes=[];
+    const bg=dom.getElementsByTagName("p:bg")[0];
+    let bgColor="";
+    if(bg){const c=bg.getElementsByTagName("a:srgbClr")[0];if(c)bgColor="#"+c.getAttribute("val");}
+    const collect=(tag,isPic)=>{
+      [...dom.getElementsByTagName(tag)].forEach(sp=>{
+        const off=sp.getElementsByTagName("a:off")[0],ext=sp.getElementsByTagName("a:ext")[0];
+        const x=off?+off.getAttribute("x"):0,y=off?+off.getAttribute("y"):0;
+        const cx=ext?+ext.getAttribute("cx"):slideW/2,cy=ext?+ext.getAttribute("cy"):slideH/6;
+        if(isPic){
+          const blip=sp.getElementsByTagName("a:blip")[0];
+          const rid=blip?(blip.getAttribute("r:embed")||blip.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships","embed")):null;
+          shapes.push({pic:true,x,y,cx,cy,path:rid?rels[rid]:null});
+        }else{
+          const paras=[...sp.getElementsByTagName("a:p")].map(p=>
+            [...p.getElementsByTagName("a:t")].map(t=>t.textContent).join(""));
+          const text=paras.join("\n").trim();
+          if(!text)return;
+          const rPr=sp.getElementsByTagName("a:rPr")[0];
+          const sz=rPr&&rPr.getAttribute("sz")?+rPr.getAttribute("sz")/100:18;
+          const clr=sp.getElementsByTagName("a:solidFill")[0];
+          let color="";
+          if(clr){const c=clr.getElementsByTagName("a:srgbClr")[0];if(c)color="#"+c.getAttribute("val");}
+          shapes.push({pic:false,x,y,cx,cy,text,sz,color,paras});
+        }
+      });
+    };
+    collect("p:sp",false);collect("p:pic",true);
+    slides.push({name,shapes,bgColor});
+  }
+  d.extra.slides=slides;d.extra.slideW=slideW;d.extra.slideH=slideH;
+  return slides;
+}
+async function renderPptx(d){
+  const slides=await parsePptx(d);
+  viewer.innerHTML="";
+  const wrap=document.createElement("div");wrap.style.padding="6px 18px 40px";
+  if(!slides.length)wrap.innerHTML='<div class="banner">没解析出幻灯片，可能是老版 .ppt，请先在 WPS/PowerPoint 里另存为 .pptx。</div>';
+  for(let si=0;si<slides.length;si++){
+    const s=slides[si];
+    const W=Math.min(920,viewer.clientWidth-60||860);
+    const scale=W/d.extra.slideW;
+    const el=document.createElement("div");el.className="slide";
+    el.style.width=W+"px";el.style.height=(d.extra.slideH*scale)+"px";
+    if(s.bgColor)el.style.background=s.bgColor;
+    for(let shi=0;shi<s.shapes.length;shi++){
+      const sh=s.shapes[shi];
+      if(sh.pic){
+        if(sh.path&&d.extra.zip.file(sh.path)){
+          const blob=await d.extra.zip.file(sh.path).async("blob");
+          const img=document.createElement("img");
+          img.src=URL.createObjectURL(blob);
+          img.style.cssText="left:"+(sh.x*scale)+"px;top:"+(sh.y*scale)+"px;width:"+(sh.cx*scale)+"px;height:"+(sh.cy*scale)+"px";
+          el.appendChild(img);
+        }
+      }else{
+        const tb=document.createElement("div");tb.className="tbox";
+        tb.style.cssText="left:"+(sh.x*scale)+"px;top:"+(sh.y*scale)+"px;width:"+(sh.cx*scale)+"px;min-height:"+(sh.cy*scale)+"px;font-size:"+Math.max(9,sh.sz*scale*12700*fontScale)+"px"+(sh.color?";color:"+sh.color:"");
+        tb.textContent=sh.text;
+        if(d.mode==="edit"){
+          tb.contentEditable="true";tb.spellcheck=false;
+          tb.addEventListener("input",()=>{sh.text=tb.innerText;markDirty(d);});
+        }
+        el.appendChild(tb);
+      }
+    }
+    wrap.appendChild(el);
+    const no=document.createElement("div");no.className="slideno";no.textContent="第 "+(si+1)+" / "+slides.length+" 页";
+    wrap.appendChild(no);
+  }
+  viewer.appendChild(wrap);
+  if(d.mode==="edit")status("改文字模式：点任意文字框直接改，保存后写回 pptx");
+}
+async function savePptxBlob(d){
+  const zip=d.extra.zip;
+  for(const s of d.extra.slides){
+    let xml=await zip.file(s.name).async("string");
+    const dom=new DOMParser().parseFromString(xml,"application/xml");
+    const sps=[...dom.getElementsByTagName("p:sp")];
+    const textShapes=s.shapes.filter(sh=>!sh.pic);
+    let ti=0;
+    for(const sp of sps){
+      const paras=[...sp.getElementsByTagName("a:p")];
+      const hasText=paras.some(p=>[...p.getElementsByTagName("a:t")].some(t=>t.textContent.trim()));
+      if(!hasText)continue;
+      const shape=textShapes[ti++];if(!shape)break;
+      const lines=shape.text.replace(/\n+$/,"").split("\n");
+      paras.forEach((p,pi)=>{
+        const ts=[...p.getElementsByTagName("a:t")];
+        if(!ts.length)return;
+        ts[0].textContent=lines[pi]!==undefined?lines[pi]:"";
+        for(let i=1;i<ts.length;i++)ts[i].textContent="";
+      });
+      if(lines.length>paras.length&&paras.length){
+        const ts=[...paras[paras.length-1].getElementsByTagName("a:t")];
+        if(ts.length)ts[0].textContent=lines.slice(paras.length-1).join(" ");
+      }
+    }
+    zip.file(s.name,new XMLSerializer().serializeToString(dom));
+  }
+  return zip.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.presentationml.presentation"});
+}
+async function renderOdf(d){
+  if(!d.extra.paras){
+    const zip=d.extra.zip||await JSZip.loadAsync(d.buf);d.extra.zip=zip;
+    const xml=await zip.file("content.xml").async("string");
+    const dom=new DOMParser().parseFromString(xml,"application/xml");
+    const nodes=[...dom.getElementsByTagName("text:p"),...dom.getElementsByTagName("text:h")];
+    d.extra.paras=nodes.map(n=>({text:n.textContent,heading:n.tagName.endsWith(":h")}));
+    d.html=d.extra.paras.map(p=>p.heading?"<h2>"+esc(p.text)+"</h2>":"<p>"+esc(p.text)+"</p>").join("");
+  }
+  viewer.innerHTML='<div class="doc" id="odfBody" '+(d.mode==="edit"?'contenteditable="true" spellcheck="false"':"")+">"+DOMPurify.sanitize(d.html)+"</div>";
+  const body=$("#odfBody");
+  body.addEventListener("input",()=>{d.html=body.innerHTML;markDirty(d);});
+}
+
+let pdfReady=false;
+function setupPdf(){
+  if(pdfReady)return;pdfReady=true;
+  try{
+    const bin=atob(window.__PDF_WORKER_B64);
+    const bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([bytes],{type:"text/javascript"}));
+  }catch(e){console.warn("pdf worker",e);}
+}
+async function getPdf(d){
+  if(d.extra.pdf)return d.extra.pdf;
+  setupPdf();
+  d.extra.pdf=await Promise.race([
+    pdfjsLib.getDocument({data:new Uint8Array(d.buf.slice(0))}).promise,
+    new Promise((_,rej)=>setTimeout(()=>rej(new Error("PDF 引擎超时")),9000))
+  ]);
+  return d.extra.pdf;
+}
+async function extractPdfText(d){
+  if(d.extra.pdfText!==undefined)return d.extra.pdfText;
+  const pdf=await getPdf(d);let out="";
+  for(let i=1;i<=pdf.numPages;i++){
+    const page=await pdf.getPage(i);
+    const tc=await page.getTextContent();
+    let lastY=null,line="";
+    for(const item of tc.items){
+      const y=Math.round(item.transform[5]);
+      if(lastY!==null&&Math.abs(y-lastY)>2){out+=line.trim()+"\n";line="";}
+      line+=item.str+" ";lastY=y;
+    }
+    out+=line.trim()+"\n\n";
+  }
+  d.extra.pdfText=out.trim();
+  return d.extra.pdfText;
+}
+async function renderPdf(d){
+  viewer.innerHTML="";
+  if(d.mode==="text"){
+    const wrap=document.createElement("div");wrap.style.height="100%";wrap.style.display="flex";wrap.style.flexDirection="column";
+    const bar=document.createElement("div");bar.className="mdbar";
+    bar.innerHTML="<span style='font-size:13px;color:var(--muted)'>这是从 PDF 提取的文字，可以改，改完导出为 txt / md / docx（PDF 本身的版式不在这里改）</span>";
+    wrap.appendChild(bar);
+    const ta=document.createElement("textarea");ta.className="editor";ta.spellcheck=false;
+    ta.value="正在提取文字…";ta.disabled=true;
+    wrap.appendChild(ta);viewer.appendChild(wrap);
+    try{ta.value=await extractPdfText(d);}catch(e){ta.value="文字提取失败（可能是扫描版 PDF，没有文字层）。切回「阅读」模式可正常看。";}ta.disabled=false;
+    ta.addEventListener("input",()=>{d.extra.pdfText=ta.value;markDirty(d);});
+    return;
+  }
+  let pdf;
+  try{pdf=await getPdf(d);}catch(e){
+    viewer.innerHTML='<div class="banner">已切换到浏览器自带 PDF 阅读器（提取文字功能在此环境不可用，阅读不受影响）。</div>';
+    const f=document.createElement("iframe");
+    f.src=d.url;f.style.cssText="width:100%;height:calc(100% - 70px);border:none";
+    viewer.appendChild(f);return;
+  }
+  const wrap=document.createElement("div");wrap.className="pdfwrap";
+  viewer.appendChild(wrap);
+  status("PDF 共 "+pdf.numPages+" 页，滚动阅读，A+/A− 调大小");
+  const pageW=Math.min(880,(viewer.clientWidth-70||820))*fontScale;
+  const io=new IntersectionObserver(async entries=>{
+    for(const en of entries){
+      if(!en.isIntersecting||en.target.dataset.done)continue;
+      en.target.dataset.done="1";
+      const page=await pdf.getPage(+en.target.dataset.page);
+      const vp1=page.getViewport({scale:1});
+      const scale=pageW/vp1.width;
+      const vp=page.getViewport({scale:scale*1.6});
+      const canvas=document.createElement("canvas");
+      canvas.width=vp.width;canvas.height=vp.height;
+      en.target.style.width=pageW+"px";
+      en.target.appendChild(canvas);
+      await page.render({canvasContext:canvas.getContext("2d"),viewport:vp}).promise;
+    }
+  },{root:viewer,rootMargin:"600px"});
+  for(let i=1;i<=pdf.numPages;i++){
+    const holder=document.createElement("div");
+    const ph=document.createElement("div");ph.className="pdfpage";
+    ph.dataset.page=i;ph.style.width=pageW+"px";ph.style.minHeight=(pageW*1.32)+"px";
+    const no=document.createElement("div");no.className="pageno";no.textContent="— "+i+" / "+pdf.numPages+" —";
+    holder.append(ph,no);wrap.appendChild(holder);io.observe(ph);
+  }
+}
+function resolvePath(base,rel){
+  if(rel.startsWith("/"))return rel.slice(1);
+  const parts=base.split("/").slice(0,-1);
+  for(const seg of rel.split("/")){
+    if(seg===".." )parts.pop();else if(seg!=="."&&seg!=="")parts.push(seg);
+  }
+  return parts.join("/");
+}
+async function parseEpub(d){
+  if(d.extra.chapters)return;
+  const zip=d.extra.zip||await JSZip.loadAsync(d.buf);d.extra.zip=zip;
+  const container=await zip.file("META-INF/container.xml").async("string");
+  const opfPath=(/full-path="([^"]+)"/.exec(container)||[])[1];
+  const opf=await zip.file(opfPath).async("string");
+  const dom=new DOMParser().parseFromString(opf,"application/xml");
+  const manifest={};
+  [...dom.getElementsByTagName("item")].forEach(it=>{
+    manifest[it.getAttribute("id")]={href:resolvePath(opfPath,it.getAttribute("href")),type:it.getAttribute("media-type")};
+  });
+  const spine=[...dom.getElementsByTagName("itemref")].map(r=>manifest[r.getAttribute("idref")]).filter(Boolean);
+  d.extra.chapters=spine.filter(s=>/html|xml/.test(s.type||"")||/\.x?html?$/.test(s.href));
+  d.extra.chapterIdx=0;
+  const titleEl=dom.getElementsByTagName("dc:title")[0]||dom.getElementsByTagName("title")[0];
+  if(titleEl)d.extra.bookTitle=titleEl.textContent;
+}
+async function renderEpub(d){
+  await parseEpub(d);
+  const zip=d.extra.zip,chapters=d.extra.chapters;
+  viewer.innerHTML="";
+  const nav=document.createElement("div");nav.className="chapnav";
+  chapters.forEach((c,i)=>{
+    const b=document.createElement("button");b.textContent=(i+1)+". "+c.href.split("/").pop();
+    if(i===d.extra.chapterIdx)b.className="on";
+    b.onclick=()=>{d.extra.chapterIdx=i;renderDoc();};
+    nav.appendChild(b);
+  });
+  viewer.appendChild(nav);
+  const cur=chapters[d.extra.chapterIdx];
+  if(!cur){viewer.innerHTML+='<div class="banner">没找到章节内容。</div>';return;}
+  let html=await zip.file(cur.href).async("string");
+  if(d.mode==="edit"){
+    const wrap=document.createElement("div");wrap.style.height="calc(100% - 52px)";
+    const ta=document.createElement("textarea");ta.className="editor";ta.value=html;ta.spellcheck=false;
+    ta.addEventListener("input",()=>{zip.file(cur.href,ta.value);markDirty(d);});
+    wrap.appendChild(ta);viewer.appendChild(wrap);return;
+  }
+  const bodyMatch=/<body[^>]*>([\s\S]*)<\/body>/i.exec(html);
+  let body=bodyMatch?bodyMatch[1]:html;
+  const tmp=document.createElement("div");tmp.innerHTML=DOMPurify.sanitize(body);
+  for(const img of tmp.querySelectorAll("img")){
+    const src=img.getAttribute("src");if(!src)continue;
+    const p=resolvePath(cur.href,decodeURIComponent(src));
+    if(zip.file(p)){const blob=await zip.file(p).async("blob");img.src=URL.createObjectURL(blob);}
+  }
+  tmp.querySelectorAll("a").forEach(a=>a.removeAttribute("href"));
+  const docEl=document.createElement("div");docEl.className="doc";docEl.appendChild(tmp);
+  viewer.appendChild(docEl);
+  const pager=document.createElement("div");pager.style.cssText="display:flex;gap:10px;justify-content:center;padding:18px";
+  const prev=document.createElement("button");prev.className="tbtn";prev.textContent="← 上一章";
+  prev.disabled=d.extra.chapterIdx===0;
+  prev.onclick=()=>{d.extra.chapterIdx--;renderDoc();};
+  const next=document.createElement("button");next.className="tbtn";next.textContent="下一章 →";
+  next.disabled=d.extra.chapterIdx>=chapters.length-1;
+  next.onclick=()=>{d.extra.chapterIdx++;renderDoc();};
+  pager.append(prev,next);viewer.appendChild(pager);
+  if(d.extra.bookTitle)status("《"+d.extra.bookTitle+"》共 "+chapters.length+" 章");
+}
+async function renderZip(d){
+  const zip=d.extra.zip||await JSZip.loadAsync(d.buf);d.extra.zip=zip;
+  const entries=Object.values(zip.files).filter(f=>!f.dir);
+  viewer.innerHTML="";
+  const wrap=document.createElement("div");wrap.className="ziplist";
+  const head=document.createElement("div");head.className="banner";head.style.margin="0 0 14px";
+  head.innerHTML="🗜️ 共 <b>"+entries.length+"</b> 个文件。点「打开」直接看里面的文件，不用解压。";
+  const addBtn=document.createElement("button");addBtn.textContent="＋ 往包里加文件";
+  addBtn.onclick=()=>{
+    const inp=document.createElement("input");inp.type="file";inp.multiple=true;
+    inp.onchange=async()=>{
+      for(const f of inp.files)zip.file(f.name,f);
+      markDirty(d);await renderDoc(true);toast("已加入，保存后重新打包");
+    };
+    inp.click();
+  };
+  head.appendChild(addBtn);wrap.appendChild(head);
+  for(const f of entries){
+    const row=document.createElement("div");row.className="zipitem";
+    const size=f._data&&f._data.uncompressedSize;
+    row.innerHTML='<span style="font-size:18px">'+(ICONS[guessKind(f.name)]||"📄")+'</span><span class="zn">'+esc(f.name)+'</span><span class="zs">'+(size!=null?fmtSize(size):"")+"</span>";
+    const open=document.createElement("button");open.className="tbtn";open.textContent="打开";
+    open.onclick=async()=>{
+      const blob=await f.async("blob");
+      const file=new File([blob],f.name.split("/").pop());
+      await openOne(file,null,f.name.split("/").pop());
+    };
+    const del=document.createElement("button");del.className="tbtn";del.textContent="删除";
+    del.onclick=async()=>{zip.remove(f.name);markDirty(d);await renderDoc(true);};
+    row.append(open,del);wrap.appendChild(row);
+  }
+  viewer.appendChild(wrap);
+}
+function guessKind(name){
+  const e=extOf(name);
+  if(["md","markdown"].includes(e))return"markdown";
+  if(["docx","doc","wps","odt"].includes(e))return"docx";
+  if(["xlsx","xls","csv","ods"].includes(e))return"sheet";
+  if(["pptx","ppt"].includes(e))return"pptx";
+  if(e==="pdf")return"pdf";
+  if(IMG_EXTS.has(e)||e==="svg")return"image";
+  if(AUD_EXTS.has(e))return"audio";
+  if(VID_EXTS.has(e))return"video";
+  if(["zip","jar","apk"].includes(e))return"zip";
+  if(CODE_EXTS.has(e))return"code";
+  return"text";
+}
+function renderImage(d){
+  if(d.extra.rotate===undefined)d.extra.rotate=0;
+  viewer.innerHTML="";
+  const wrap=document.createElement("div");wrap.className="mediawrap";
+  const bar=document.createElement("div");bar.style.display="flex";bar.style.gap="8px";bar.style.flexWrap="wrap";bar.style.justifyContent="center";
+  const mk=(label,fn)=>{const b=document.createElement("button");b.className="tbtn";b.textContent=label;b.onclick=fn;bar.appendChild(b);};
+  const img=document.createElement("img");img.src=d.url;img.alt=d.name;
+  img.style.transform="rotate("+d.extra.rotate+"deg)";
+  img.style.width=(fontScale*100)+"%";img.style.maxWidth=(fontScale*900)+"px";
+  mk("↻ 旋转 90°",()=>{d.extra.rotate=(d.extra.rotate+90)%360;img.style.transform="rotate("+d.extra.rotate+"deg)";markDirty(d);});
+  mk("↔ 左右翻转",()=>{d.extra.flip=!d.extra.flip;img.style.transform="rotate("+d.extra.rotate+"deg) scaleX("+(d.extra.flip?-1:1)+")";markDirty(d);});
+  mk("查看原图尺寸",()=>toast("原始尺寸 "+img.naturalWidth+" × "+img.naturalHeight+" 像素"));
+  const info=document.createElement("div");info.style.color="var(--muted)";info.style.fontSize="13px";
+  img.onerror=()=>{info.textContent="浏览器显示不了这个图片编码（常见于 HEIC/HEIF）。文件本身没问题，可导出原文件，或在手机上转成 JPG 再打开。";};
+  img.onload=()=>{info.textContent=img.naturalWidth+" × "+img.naturalHeight+" 像素 · "+fmtSize(d.size)+" · 导出时可转 PNG/JPG/WebP";};
+  wrap.append(bar,img,info);viewer.appendChild(wrap);
+}
+async function imageToBlob(d,type){
+  const img=new Image();img.src=d.url;
+  await img.decode();
+  const rot=(d.extra.rotate||0)%180!==0;
+  const canvas=document.createElement("canvas");
+  canvas.width=rot?img.naturalHeight:img.naturalWidth;
+  canvas.height=rot?img.naturalWidth:img.naturalHeight;
+  const ctx=canvas.getContext("2d");
+  if(type==="image/jpeg"){ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);}
+  ctx.translate(canvas.width/2,canvas.height/2);
+  ctx.rotate((d.extra.rotate||0)*Math.PI/180);
+  if(d.extra.flip)ctx.scale(-1,1);
+  ctx.drawImage(img,-img.naturalWidth/2,-img.naturalHeight/2);
+  return new Promise(res=>canvas.toBlob(res,type,0.92));
+}
+function renderMedia(d){
+  viewer.innerHTML="";
+  const wrap=document.createElement("div");wrap.className="mediawrap";
+  const el=document.createElement(d.kind==="video"?"video":"audio");
+  el.src=d.url;el.controls=true;
+  if(d.kind==="audio"){
+    const disc=document.createElement("div");disc.style.fontSize="90px";disc.textContent="🎵";
+    wrap.appendChild(disc);
+  }
+  const info=document.createElement("div");info.style.color="var(--muted)";info.style.fontSize="13px";
+  el.onloadedmetadata=()=>{
+    const m=Math.floor(el.duration/60),s=Math.floor(el.duration%60);
+    info.textContent="时长 "+m+":"+String(s).padStart(2,"0")+(d.kind==="video"?" · "+el.videoWidth+"×"+el.videoHeight:"")+" · "+fmtSize(d.size);
+  };
+  el.onerror=()=>{info.textContent="浏览器解不了这个编码（常见于 mkv/avi/wma）。文件本身没问题，可导出原文件用播放器打开。";};
+  wrap.append(el,info);viewer.appendChild(wrap);
+}
+async function renderFont(d){
+  const fam="suikai-font-"+d.id;
+  try{
+    const face=new FontFace(fam,"url("+d.url+")");
+    await face.load();document.fonts.add(face);
+  }catch(e){toast("字体加载失败："+e.message,4000);}
+  viewer.innerHTML='<div class="banner">🔤 下面是这个字体的样子，文字可以点进去改成你想试的内容。</div>'+
+    '<div class="fontsample" contenteditable="true" spellcheck="false" style="font-family:\''+fam+'\'">永和九年，岁在癸丑<br>The quick brown fox 0123456789<br>哥哥，万象台</div>';
+}
+function renderNotebook(d){
+  viewer.innerHTML="";
+  if(d.mode==="edit"){
+    const wrap=document.createElement("div");wrap.style.height="100%";
+    wrap.appendChild(editorPane(d));viewer.appendChild(wrap);return;
+  }
+  let nb;try{nb=JSON.parse(d.text);}catch(e){viewer.innerHTML='<div class="banner">Notebook 解析失败：'+esc(e.message)+"</div>";return;}
+  const docEl=document.createElement("div");docEl.className="doc";
+  for(const cell of nb.cells||[]){
+    const src=Array.isArray(cell.source)?cell.source.join(""):(cell.source||"");
+    if(cell.cell_type==="markdown"){
+      const div=document.createElement("div");div.innerHTML=mdToHtml(src);docEl.appendChild(div);
+    }else{
+      const box=document.createElement("div");box.className="nbcell";
+      box.innerHTML='<div class="tag">'+esc((cell.cell_type||"code").toUpperCase())+"</div><pre><code>"+esc(src)+"</code></pre>";
+      docEl.appendChild(box);
+      for(const out of cell.outputs||[]){
+        const t=out.text?(Array.isArray(out.text)?out.text.join(""):out.text):(out.data&&out.data["text/plain"]?(Array.isArray(out.data["text/plain"])?out.data["text/plain"].join(""):out.data["text/plain"]):"");
+        if(t){const pre=document.createElement("pre");pre.textContent=t;docEl.appendChild(pre);}
+      }
+    }
+  }
+  viewer.appendChild(docEl);
+}
+function rtfToText(rtf){
+  let s=rtf.replace(/\\'([0-9a-fA-F]{2})/g,(m,h)=>String.fromCharCode(parseInt(h,16)));
+  s=s.replace(/\\u(-?\d+)\??/g,(m,n)=>String.fromCharCode(+n<0?+n+65536:+n));
+  s=s.replace(/\{\\\*[^}]*\}/g,"");
+  s=s.replace(/\\par[d]?\b/g,"\n").replace(/\\tab\b/g,"\t").replace(/\\line\b/g,"\n");
+  s=s.replace(/\\[a-zA-Z]+-?\d* ?/g,"").replace(/[{}]/g,"");
+  return s.replace(/\n{3,}/g,"\n\n").trim();
+}
+function renderRtf(d){
+  if(d.extra.plain===undefined)d.extra.plain=rtfToText(d.text);
+  viewer.innerHTML="";
+  if(d.mode==="edit"){
+    const wrap=document.createElement("div");wrap.style.height="100%";
+    const ta=document.createElement("textarea");ta.className="editor";ta.value=d.extra.plain;ta.spellcheck=false;
+    ta.addEventListener("input",()=>{d.extra.plain=ta.value;markDirty(d);});
+    wrap.appendChild(ta);viewer.appendChild(wrap);return;
+  }
+  viewer.innerHTML='<div class="doc"><div class="plain">'+esc(d.extra.plain)+"</div></div>";
+}
+function renderEml(d){
+  viewer.innerHTML="";
+  if(d.mode==="edit"){
+    const wrap=document.createElement("div");wrap.style.height="100%";
+    wrap.appendChild(editorPane(d));viewer.appendChild(wrap);return;
+  }
+  const splitAt=d.text.search(/\r?\n\r?\n/);
+  const head=splitAt>=0?d.text.slice(0,splitAt):"";
+  const body=splitAt>=0?d.text.slice(splitAt).trim():d.text;
+  const get=h=>{const m=new RegExp("^"+h+":\\s*(.+)$","mi").exec(head);return m?m[1].trim():"";};
+  const rows=[["主题",get("Subject")],["发件人",get("From")],["收件人",get("To")],["日期",get("Date")]].filter(r=>r[1]);
+  viewer.innerHTML='<div class="doc">'+
+    (rows.length?"<table>"+rows.map(r=>"<tr><th style='width:90px'>"+r[0]+"</th><td>"+esc(r[1])+"</td></tr>").join("")+"</table>":"")+
+    '<div class="plain">'+esc(body.slice(0,20000))+"</div></div>";
+}
+function extractStrings(buf){
+  const u8=new Uint8Array(buf);
+  let out=[],cur="";
+  for(let i=0;i<u8.length;i++){
+    const b=u8[i];
+    if(b>=32&&b<127){cur+=String.fromCharCode(b);}
+    else{if(cur.length>=4)out.push(cur);cur="";}
+  }
+  if(cur.length>=4)out.push(cur);
+  // UTF-16LE 中文串
+  let cur2="";
+  for(let i=0;i+1<u8.length;i+=2){
+    const code=u8[i]|(u8[i+1]<<8);
+    if((code>=0x4E00&&code<=0x9FFF)||(code>=32&&code<127))cur2+=String.fromCharCode(code);
+    else{if(cur2.length>=4&&/[\u4e00-\u9fff]/.test(cur2))out.push(cur2);cur2="";}
+  }
+  if(cur2.length>=4&&/[\u4e00-\u9fff]/.test(cur2))out.push(cur2);
+  return [...new Set(out)].join("\n");
+}
+function renderBinary(d,append){
+  const u8=new Uint8Array(d.buf.slice(0,65536));
+  let hex="";
+  for(let i=0;i<u8.length;i+=16){
+    const chunk=[...u8.slice(i,i+16)];
+    hex+=i.toString(16).padStart(8,"0")+"  "+
+      chunk.map(b=>b.toString(16).padStart(2,"0")).join(" ").padEnd(48)+"  "+
+      chunk.map(b=>b>=32&&b<127?String.fromCharCode(b):".").join("")+"\n";
+    if(i>16384){hex+="…（只显示前 16 KB）\n";break;}
+  }
+  const strings=extractStrings(d.buf.slice(0,2097152));
+  const html='<div class="banner">🧩 这是浏览器不认识的专有/二进制格式（.'+esc(d.ext||"?")+"，"+fmtSize(d.size)+"）。下面是它内部的可读文字和十六进制结构，文件本身可原样导出。加密文件、psd 图层、rar/7z 等需要原软件完整打开。</div>"+
+    '<div class="doc" style="max-width:960px"><h3>提取到的文字</h3><div class="plain">'+esc(strings.slice(0,30000)||"（没有可读文字）")+'</div><h3>十六进制（开头部分）</h3></div>'+
+    '<div class="hex">'+esc(hex)+"</div>";
+  if(append)viewer.innerHTML+=html;else viewer.innerHTML=html;
+}
+
+function syncFromView(d){
+  const body=$("#docxBody")||$("#odfBody");
+  if(body&&d)d.html=body.innerHTML;
+}
+function htmlToText(html){
+  const div=document.createElement("div");div.innerHTML=html;
+  div.querySelectorAll("br").forEach(br=>br.replaceWith("\n"));
+  div.querySelectorAll("p,h1,h2,h3,h4,h5,h6,li,tr,blockquote,pre").forEach(el=>el.append("\n"));
+  return div.textContent.replace(/\n{3,}/g,"\n\n").trim();
+}
+function htmlToMd(html){
+  const div=document.createElement("div");div.innerHTML=html;
+  const walk=node=>{
+    let out="";
+    node.childNodes.forEach(n=>{
+      if(n.nodeType===3){out+=n.textContent;return;}
+      if(n.nodeType!==1)return;
+      const tag=n.tagName.toLowerCase(),inner=walk(n);
+      if(tag==="h1")out+="\n# "+inner.trim()+"\n";
+      else if(tag==="h2")out+="\n## "+inner.trim()+"\n";
+      else if(tag==="h3")out+="\n### "+inner.trim()+"\n";
+      else if(tag==="h4"||tag==="h5"||tag==="h6")out+="\n#### "+inner.trim()+"\n";
+      else if(tag==="p"||tag==="div")out+="\n"+inner.trim()+"\n";
+      else if(tag==="br")out+="\n";
+      else if(tag==="strong"||tag==="b")out+="**"+inner+"**";
+      else if(tag==="em"||tag==="i")out+="*"+inner+"*";
+      else if(tag==="code")out+="`"+inner+"`";
+      else if(tag==="pre")out+="\n```\n"+n.textContent+"\n```\n";
+      else if(tag==="li")out+="- "+inner.trim()+"\n";
+      else if(tag==="blockquote")out+="\n> "+inner.trim().replace(/\n/g,"\n> ")+"\n";
+      else if(tag==="a")out+="["+inner+"]("+(n.getAttribute("href")||"")+")";
+      else if(tag==="img"){const src=n.getAttribute("src")||"";out+=src.startsWith("data:")?"[图片]":"![]("+src+")";}
+      else if(tag==="tr")out+="| "+[...n.children].map(c=>walk(c).trim()).join(" | ")+" |\n";
+      else out+=inner;
+    });
+    return out;
+  };
+  return walk(div).replace(/\n{3,}/g,"\n\n").trim();
+}
+function xmlEsc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+async function htmlToDocxBlob(html,title){
+  const div=document.createElement("div");div.innerHTML=html;
+  const runs=(node,fmt)=>{
+    let out="";
+    node.childNodes.forEach(n=>{
+      if(n.nodeType===3){
+        if(n.textContent)out+="<w:r>"+(fmt?"<w:rPr>"+fmt+"</w:rPr>":"")+'<w:t xml:space="preserve">'+xmlEsc(n.textContent)+"</w:t></w:r>";
+        return;
+      }
+      if(n.nodeType!==1)return;
+      const tag=n.tagName.toLowerCase();
+      let f=fmt||"";
+      if(tag==="strong"||tag==="b")f+="<w:b/>";
+      if(tag==="em"||tag==="i")f+="<w:i/>";
+      if(tag==="u")f+="<w:u w:val=\"single\"/>";
+      if(tag==="br"){out+="<w:r><w:br/></w:r>";return;}
+      out+=runs(n,f);
+    });
+    return out;
+  };
+  const para=(node,style)=>{
+    const pPr=style?'<w:pPr><w:pStyle w:val="'+style+'"/></w:pPr>':"";
+    return "<w:p>"+pPr+runs(node,"")+"</w:p>";
+  };
+  let body="";
+  const blocks=div.querySelectorAll(":scope > p,:scope > h1,:scope > h2,:scope > h3,:scope > h4,:scope > ul,:scope > ol,:scope > blockquote,:scope > pre,:scope > table,:scope > div");
+  if(!blocks.length)body=para(div,"");
+  blocks.forEach(el=>{
+    const tag=el.tagName.toLowerCase();
+    if(tag==="h1")body+=para(el,"Heading1");
+    else if(tag==="h2")body+=para(el,"Heading2");
+    else if(tag==="h3"||tag==="h4")body+=para(el,"Heading3");
+    else if(tag==="ul"||tag==="ol")el.querySelectorAll(":scope > li").forEach(li=>{body+="<w:p><w:pPr><w:pStyle w:val=\"ListParagraph\"/></w:pPr>"+runs(li,"")+"</w:p>";});
+    else if(tag==="table"){
+      const colCount=Math.max(1,...[...el.querySelectorAll("tr")].map(tr=>tr.querySelectorAll("th,td").length));
+      body+='<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/><w:tblBorders><w:top w:val="single" w:sz="4"/><w:left w:val="single" w:sz="4"/><w:bottom w:val="single" w:sz="4"/><w:right w:val="single" w:sz="4"/><w:insideH w:val="single" w:sz="4"/><w:insideV w:val="single" w:sz="4"/></w:tblBorders></w:tblPr><w:tblGrid>'+Array.from({length:colCount},()=>'<w:gridCol w:w="2400"/>').join("")+'</w:tblGrid>';
+      el.querySelectorAll("tr").forEach(tr=>{
+        body+="<w:tr>";
+        tr.querySelectorAll("th,td").forEach(td=>{body+="<w:tc>"+para(td,"")+"</w:tc>";});
+        body+="</w:tr>";
+      });
+      body+="</w:tbl>";
+    }
+    else body+=para(el,"");
+  });
+  const documentXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+
+    '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr></w:body></w:document>';
+  const stylesXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'+
+    '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:rPr><w:rFonts w:ascii="Calibri" w:eastAsia="Microsoft YaHei"/><w:sz w:val="22"/></w:rPr><w:pPr><w:spacing w:after="160" w:line="360" w:lineRule="auto"/></w:pPr></w:style>'+
+    '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:pPr><w:spacing w:before="360" w:after="160"/></w:pPr><w:rPr><w:b/><w:sz w:val="36"/></w:rPr></w:style>'+
+    '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:pPr><w:spacing w:before="300" w:after="120"/></w:pPr><w:rPr><w:b/><w:sz w:val="30"/></w:rPr></w:style>'+
+    '<w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/><w:pPr><w:spacing w:before="240" w:after="100"/></w:pPr><w:rPr><w:b/><w:sz w:val="26"/></w:rPr></w:style>'+
+    '<w:style w:type="paragraph" w:styleId="ListParagraph"><w:name w:val="List Paragraph"/><w:pPr><w:ind w:left="420" w:hanging="240"/></w:pPr></w:style>'+
+    "</w:styles>";
+  const zip=new JSZip();
+  zip.file("[Content_Types].xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
+  zip.file("_rels/.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  zip.file("word/document.xml",documentXml);
+  zip.file("word/styles.xml",stylesXml);
+  zip.file("word/_rels/document.xml.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+  return zip.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+}
+function fullHtmlPage(title,bodyHtml){
+  return "<!DOCTYPE html>\n<html lang=\"zh-CN\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>"+esc(title)+"</title>"+
+  "<style>body{font-family:'PingFang SC','Microsoft YaHei',sans-serif;max-width:860px;margin:0 auto;padding:36px 24px;line-height:1.85;color:#26221c}img{max-width:100%}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:7px 10px}pre{background:#2b2620;color:#f3ead9;padding:16px;border-radius:12px;overflow:auto}code{background:#f6e3d3;padding:1px 6px;border-radius:5px}pre code{background:none}blockquote{border-left:4px solid #b3541e;margin:14px 0;padding:4px 16px;color:#666}</style></head><body>"+bodyHtml+"</body></html>";
+}
+async function docHtml(d){
+  if(d.kind==="markdown")return mdToHtml(d.text);
+  if(d.kind==="docx"||d.kind==="odt"||d.kind==="odp"){syncFromView(d);return d.html;}
+  if(d.kind==="rtf")return d.extra.plain.split(/\n+/).map(p=>"<p>"+esc(p)+"</p>").join("");
+  if(d.kind==="html")return d.text;
+  if(d.kind==="pdf")return (await extractPdfText(d)).split(/\n+/).map(p=>"<p>"+esc(p)+"</p>").join("");
+  if(d.kind==="pptx"){const s=await parsePptx(d);return s.map((sl,i)=>"<h2>第 "+(i+1)+" 页</h2>"+sl.shapes.filter(x=>!x.pic).map(x=>"<p>"+esc(x.text).replace(/\n/g,"<br>")+"</p>").join("")).join("");}
+  if(d.kind==="epub"){await parseEpub(d);let out="";for(const c of d.extra.chapters){const h=await d.extra.zip.file(c.href).async("string");const m=/<body[^>]*>([\s\S]*)<\/body>/i.exec(h);out+=DOMPurify.sanitize(m?m[1]:h);}return out;}
+  if(d.kind==="sheet"||d.kind==="csv"){
+    const rows=d.kind==="csv"?(d.extra.rows||parseCsv(d.text,d.extra.delim||",")):(d.extra.sheetRows[d.extra.sheet]||[]);
+    return "<table>"+rows.map((r,i)=>"<tr>"+r.map(c=>i===0?"<th>"+esc(c)+"</th>":"<td>"+esc(c)+"</td>").join("")+"</tr>").join("")+"</table>";
+  }
+  return "<pre>"+esc(d.text||extractStrings(d.buf))+"</pre>";
+}
+async function buildExport(d,format){
+  syncFromView(d);
+  const base=baseOf(d.name);
+  const textBlob=(t,type)=>new Blob(["\ufeff"+t],{type:(type||"text/plain")+";charset=utf-8"});
+  if(format==="orig"){
+    if(d.kind==="image"&&(d.extra.rotate||d.extra.flip)){
+      const type=d.ext==="jpg"||d.ext==="jpeg"?"image/jpeg":"image/png";
+      return{blob:await imageToBlob(d,type),name:base+"."+(type==="image/jpeg"?"jpg":"png")};
+    }
+    return{blob:new Blob([d.buf],{type:d.mime||"application/octet-stream"}),name:d.name};
+  }
+  if(format==="txt"){
+    let t;
+    if(d.kind==="pdf")t=await extractPdfText(d);
+    else if(d.kind==="binary")t=extractStrings(d.buf);
+    else if(d.kind==="rtf")t=d.extra.plain;
+    else if(["docx","odt","odp","pptx","epub"].includes(d.kind))t=htmlToText(await docHtml(d));
+    else t=d.text;
+    return{blob:textBlob(t),name:base+".txt"};
+  }
+  if(format==="md"){
+    let t;
+    if(d.kind==="markdown")t=d.text;
+    else if(d.kind==="csv"){
+      const rows=d.extra.rows||parseCsv(d.text,d.extra.delim||",");
+      t=rows.map((r,i)=>"| "+r.join(" | ")+" |"+(i===0?"\n| "+r.map(()=>"---").join(" | ")+" |":"")).join("\n");
+    }
+    else if(d.kind==="notebook"){
+      const nb=JSON.parse(d.text);
+      t=(nb.cells||[]).map(c=>{const s=Array.isArray(c.source)?c.source.join(""):(c.source||"");return c.cell_type==="markdown"?s:"```python\n"+s+"\n```";}).join("\n\n");
+    }
+    else if(d.kind==="pdf")t=await extractPdfText(d);
+    else t=htmlToMd(await docHtml(d))||d.text;
+    return{blob:textBlob(t,"text/markdown"),name:base+".md"};
+  }
+  if(format==="html"){
+    if(d.kind==="html")return{blob:textBlob(d.text,"text/html"),name:base+".html"};
+    return{blob:textBlob(fullHtmlPage(base,await docHtml(d)),"text/html"),name:base+".html"};
+  }
+  if(format==="docx"){
+    return{blob:await htmlToDocxBlob(await docHtml(d),base),name:base+".docx"};
+  }
+  if(format==="csv"||format==="tsv"){
+    let rows;
+    if(d.kind==="sheet")rows=d.extra.sheetRows[d.extra.sheet]||[];
+    else rows=d.extra.rows||parseCsv(d.text,d.extra.delim||",");
+    return{blob:textBlob(toCsv(rows,format==="tsv"?"\t":",") ,"text/csv"),name:base+"."+format};
+  }
+  if(format==="xlsx"){
+    let wb;
+    if(d.kind==="sheet")wb=sheetRowsToWorkbook(d);
+    else{wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(d.extra.rows||parseCsv(d.text,d.extra.delim||",")),"Sheet1");}
+    const arr=XLSX.write(wb,{bookType:"xlsx",type:"array"});
+    return{blob:new Blob([arr],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),name:base+".xlsx"};
+  }
+  if(format==="json"){
+    let rows=d.kind==="sheet"?(d.extra.sheetRows[d.extra.sheet]||[]):(d.extra.rows||parseCsv(d.text,d.extra.delim||","));
+    const head=rows[0]||[];
+    const objs=rows.slice(1).map(r=>Object.fromEntries(head.map((h,i)=>[h||("列"+(i+1)),r[i]??""])));
+    return{blob:textBlob(JSON.stringify(objs,null,2),"application/json"),name:base+".json"};
+  }
+  if(format==="pptx")return{blob:await savePptxBlob(d),name:base+".pptx"};
+  if(format==="zip"&&d.kind==="archive"){
+    const entries=await archiveEntries(d);
+    const zip=new JSZip();
+    entries.filter(e=>!e.dir).forEach(e=>zip.file(e.name,e.data));
+    return{blob:await zip.generateAsync({type:"blob",compression:"DEFLATE"}),name:base+"-解包.zip"};
+  }
+  if(format==="zip"||format==="epub"){
+    const zip=d.extra.zip||await JSZip.loadAsync(d.buf);
+    return{blob:await zip.generateAsync({type:"blob",compression:"DEFLATE"}),name:base+"."+format};
+  }
+  if(format==="pdf")return{blob:new Blob([d.buf],{type:"application/pdf"}),name:base+".pdf"};
+  if(format==="svg")return{blob:textBlob(d.text,"image/svg+xml"),name:base+".svg"};
+  if(format==="png"||format==="jpg"||format==="webp"){
+    if(d.kind==="svg"){
+      const img=new Image();
+      img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(d.text);
+      await img.decode();
+      const canvas=document.createElement("canvas");
+      canvas.width=img.naturalWidth||1024;canvas.height=img.naturalHeight||1024;
+      const ctx=canvas.getContext("2d");
+      if(format==="jpg"){ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);}
+      ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      const blob=await new Promise(r=>canvas.toBlob(r,"image/"+(format==="jpg"?"jpeg":format),0.92));
+      return{blob,name:base+"."+format};
+    }
+    return{blob:await imageToBlob(d,"image/"+(format==="jpg"?"jpeg":format)),name:base+"."+format};
+  }
+  if(format==="ipynb")return{blob:textBlob(d.text,"application/json"),name:base+".ipynb"};
+  if(format==="py"){
+    const nb=JSON.parse(d.text);
+    const t=(nb.cells||[]).map(c=>{const s=Array.isArray(c.source)?c.source.join(""):(c.source||"");return c.cell_type==="markdown"?s.split("\n").map(l=>"# "+l).join("\n"):s;}).join("\n\n");
+    return{blob:textBlob(t,"text/x-python"),name:base+".py"};
+  }
+  if(format==="eml")return{blob:textBlob(d.text,"message/rfc822"),name:base+".eml"};
+  return{blob:new Blob([d.buf]),name:d.name};
+}
+function nativeFormat(d){
+  return {markdown:"md",html:"html",svg:"svg",csv:d.ext==="tsv"?"tsv":"csv",sheet:"xlsx",docx:"docx",pptx:"pptx",zip:"zip",epub:"epub",pdf:"pdf",notebook:"ipynb",eml:"eml",image:"orig",audio:"orig",video:"orig",font:"orig",binary:"orig",text:"orig",code:"orig",rtf:"txt",odt:"docx",odp:"txt"}[d.kind]||"orig";
+}
+function downloadBlob(blob,name){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+async function saveDoc(d,as){
+  if(!d)return;
+  try{
+    const format=nativeFormat(d);
+    let out;
+    if(format==="orig"&&d.text!==undefined&&["text","code"].includes(d.kind)){
+      out={blob:new Blob(["\ufeff"+d.text],{type:"text/plain;charset=utf-8"}),name:d.name};
+    }else out=await buildExport(d,format);
+    const sameExt=extOf(out.name)===d.ext;
+    if(!as&&d.handle&&sameExt){
+      const writable=await d.handle.createWritable();
+      await writable.write(out.blob);await writable.close();
+      toast("已保存到原文件 ✓");
+    }else if(as&&window.showSaveFilePicker){
+      try{
+        const handle=await showSaveFilePicker({suggestedName:out.name});
+        const writable=await handle.createWritable();
+        await writable.write(out.blob);await writable.close();
+        d.handle=handle;d.name=handle.name;
+        toast("已另存为 "+handle.name+" ✓");
+      }catch(e){if(e.name!=="AbortError")throw e;return;}
+    }else{
+      downloadBlob(out.blob,out.name);
+      toast(d.handle?"格式与原文件不同，已下载新文件":"已下载保存副本（浏览器不允许网页直接改拖入的原文件）",3800);
+    }
+    d.dirty=false;
+    try{if(d.extra.draftKey)localStorage.removeItem(d.extra.draftKey);}catch(e){}
+    d.buf=await out.blob.arrayBuffer();d.size=out.blob.size;
+    renderTabs();updateToolbar();
+    status("已保存 "+out.name,true);
+  }catch(err){
+    console.error(err);toast("保存失败："+err.message,4500);
+  }
+}
+
+async function pickFiles(){
+  if(window.showOpenFilePicker){
+    try{
+      const handles=await showOpenFilePicker({multiple:true});
+      const items=[];
+      for(const h of handles)items.push({file:await h.getFile(),handle:h});
+      await openFiles(items);return;
+    }catch(e){if(e.name==="AbortError")return;}
+  }
+  $("#fileInput").click();
+}
+$("#openBtn").addEventListener("click",pickFiles);
+$("#fileInput").addEventListener("change",async e=>{
+  await openFiles([...e.target.files].map(f=>({file:f})));
+  e.target.value="";
+});
+$("#newBtn").addEventListener("click",async()=>{
+  const name=prompt("新文件名（带扩展名决定类型）\n例如：笔记.md / 清单.txt / 数据.csv / 代码.py / 网页.html","未命名.md");
+  if(!name)return;
+  const ext=extOf(name);
+  let seed="";
+  if(ext==="md")seed="# 标题\n\n开始写吧。左边写，右边实时预览。\n";
+  else if(ext==="csv")seed="列1,列2,列3\n,,\n";
+  else if(ext==="html")seed="<!DOCTYPE html>\n<html lang=\"zh-CN\"><head><meta charset=\"UTF-8\"><title>新网页</title></head>\n<body><h1>你好</h1><p>开始写吧。</p></body></html>";
+  else if(ext==="json")seed="{\n  \n}";
+  await openOne(new File([seed],name,{type:"text/plain"}),null);
+  const d=active();if(d){d.dirty=true;renderTabs();updateToolbar();}
+});
+$("#saveBtn").addEventListener("click",()=>saveDoc(active(),false));
+$("#saveAsBtn").addEventListener("click",()=>saveDoc(active(),true));
+$("#exportBtn").addEventListener("click",async()=>{
+  const d=active();if(!d)return;
+  try{
+    const out=await buildExport(d,$("#exportSel").value);
+    downloadBlob(out.blob,out.name);
+    toast("已导出 "+out.name+" ✓");
+  }catch(err){toast("导出失败："+err.message,4500);}
+});
+$("#printBtn").addEventListener("click",()=>window.print());
+function toggleMenu(force){$("#menuPanel").classList.toggle("show",force);}
+$("#menuBtn").addEventListener("click",e=>{e.stopPropagation();toggleMenu();});
+$("#toolsBtn").addEventListener("click",e=>{e.stopPropagation();toggleMenu();});
+document.addEventListener("click",e=>{if(!e.target.closest("#menuPanel"))toggleMenu(false);});
+$("#helpBtn").addEventListener("click",()=>$("#helpModal").classList.add("show"));
+$("#helpModal").addEventListener("click",e=>{if(e.target.id==="helpModal")e.target.classList.remove("show");});
+function setTheme(t){
+  document.documentElement.dataset.theme=t;
+  $("#themeBtn").textContent=t==="dark"?"☀️":"🌙";
+  try{localStorage.setItem("suikai-theme",t);}catch(e){}
+}
+$("#themeBtn").addEventListener("click",()=>{
+  setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+});
+try{setTheme(localStorage.getItem("suikai-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));}catch(e){setTheme("light");}
+function setZoom(delta){
+  fontScale=Math.min(1.9,Math.max(0.65,Math.round((fontScale+delta)*100)/100));
+  document.documentElement.style.setProperty("--font-scale",fontScale);
+  const d=active();
+  if(d&&["pdf","image","pptx"].includes(d.kind))renderDoc(true);
+  toast("大小 "+Math.round(fontScale*100)+"%",1200);
+}
+$("#zoomIn").addEventListener("click",()=>setZoom(0.12));
+$("#zoomOut").addEventListener("click",()=>setZoom(-0.12));
+let searchPos=0;
+function doSearch(){
+  const q=$("#searchBox").value.trim();if(!q)return;
+  const ta=$("#mainEditor");
+  if(ta){
+    const idx=ta.value.toLowerCase().indexOf(q.toLowerCase(),searchPos);
+    const found=idx>=0?idx:ta.value.toLowerCase().indexOf(q.toLowerCase());
+    if(found<0){toast("没找到「"+q+"」");searchPos=0;return;}
+    ta.focus();ta.setSelectionRange(found,found+q.length);
+    const lines=ta.value.slice(0,found).split("\n").length;
+    ta.scrollTop=Math.max(0,(lines-4)*25);
+    searchPos=found+q.length;
+  }else{
+    if(!window.find(q))toast("没找到「"+q+"」");
+  }
+}
+$("#searchBox").addEventListener("keydown",e=>{if(e.key==="Enter")doSearch();});
+$("#searchBox").addEventListener("input",()=>{searchPos=0;});
+let dragDepth=0;
+function dragHasFiles(e){return e.dataTransfer&&[...e.dataTransfer.types].includes("Files");}
+addEventListener("dragenter",e=>{
+  if(!dragHasFiles(e))return;
+  e.preventDefault();dragDepth++;
+  document.body.classList.add("dragging");
+  $("#dropOverlay").classList.add("show");
+});
+addEventListener("dragleave",e=>{
+  if(!dragHasFiles(e))return;
+  dragDepth--;
+  if(dragDepth<=0||!e.relatedTarget){dragDepth=0;document.body.classList.remove("dragging");$("#dropOverlay").classList.remove("show");}
+});
+addEventListener("dragover",e=>{
+  if(!dragHasFiles(e))return;
+  e.preventDefault();e.dataTransfer.dropEffect="copy";
+  $("#dropOverlay").classList.add("show");
+});
+async function entryToFiles(entry,out){
+  if(!entry)return;
+  if(entry.isFile){
+    await new Promise(res=>entry.file(f=>{out.push({file:f});res();},()=>res()));
+  }else if(entry.isDirectory){
+    const reader=entry.createReader();
+    let batch;
+    do{
+      batch=await new Promise(res=>reader.readEntries(res,()=>res([])));
+      for(const en of batch)await entryToFiles(en,out);
+    }while(batch.length);
+  }
+}
+async function handleToFiles(handle,out){
+  if(!handle)return;
+  if(handle.kind==="file"){out.push({file:await handle.getFile(),handle});return;}
+  if(handle.kind==="directory"){
+    for await(const child of handle.values())await handleToFiles(child,out);
+  }
+}
+addEventListener("drop",async e=>{
+  const dt=e.dataTransfer;
+  dragDepth=0;document.body.classList.remove("dragging");$("#dropOverlay").classList.remove("show");
+  if(!dt||![...dt.types].includes("Files"))return;
+  e.preventDefault();
+  // 关键：必须在 drop 事件里同步把文件抓出来，await 之后浏览器会收回 dataTransfer
+  const captured=[...dt.items].filter(i=>i.kind==="file").map(item=>({
+    file:item.getAsFile(),
+    entry:item.webkitGetAsEntry?item.webkitGetAsEntry():null,
+    handlePromise:item.getAsFileSystemHandle?item.getAsFileSystemHandle().catch(()=>null):Promise.resolve(null)
+  }));
+  const plainFiles=[...dt.files];
+  const out=[];
+  for(const c of captured){
+    const handle=await c.handlePromise;
+    if(handle&&handle.kind==="directory"){await handleToFiles(handle,out);continue;}
+    if(c.entry&&c.entry.isDirectory){await entryToFiles(c.entry,out);continue;}
+    if(c.file)out.push({file:c.file,handle:handle&&handle.kind==="file"?handle:null});
+    else if(handle)await handleToFiles(handle,out);
+    else if(c.entry)await entryToFiles(c.entry,out);
+  }
+  if(!out.length&&plainFiles.length)plainFiles.forEach(f=>out.push({file:f}));
+  const real=out.filter(o=>o.file&&o.file.size!==undefined);
+  if(real.length){
+    status("正在打开 "+real.length+" 个文件…");
+    await openFiles(real.slice(0,200));
+    if(real.length>200)toast("文件太多，先打开了前 200 个",4000);
+  }else{
+    toast("这次没抓到文件（有些软件拖出来的是快捷方式）。点「打开文件」选一下，或者把文件先存到桌面再拖。",5200);
+  }
+});
+addEventListener("paste",async e=>{
+  const files=[...e.clipboardData.files];
+  if(files.length){e.preventDefault();await openFiles(files.map(f=>({file:f})));}
+});
+addEventListener("keydown",e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){e.preventDefault();saveDoc(active(),e.shiftKey);}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="o"){e.preventDefault();pickFiles();}
+});
+addEventListener("beforeunload",e=>{
+  if(docs.some(d=>d.dirty)){e.preventDefault();e.returnValue="";}
+});
+
+/* ===== 最近打开（IndexedDB，本机保存） ===== */
+function idbOpen(){
+  return new Promise((res,rej)=>{
+    const req=indexedDB.open("suikai",1);
+    req.onupgradeneeded=()=>req.result.createObjectStore("recent",{keyPath:"key"});
+    req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error);
+  });
+}
+async function saveRecent(doc){
+  try{
+    if(!window.indexedDB||doc.size>30*1048576)return;
+    const db=await idbOpen();
+    const tx=db.transaction("recent","readwrite"),store=tx.objectStore("recent");
+    store.put({key:doc.name+"|"+doc.size,name:doc.name,type:doc.mime,size:doc.size,time:Date.now(),blob:new Blob([doc.buf],{type:doc.mime})});
+    tx.oncomplete=async()=>{
+      const all=await idbAll();
+      if(all.length>24){
+        const db2=await idbOpen();const st=db2.transaction("recent","readwrite").objectStore("recent");
+        all.sort((a,b)=>a.time-b.time).slice(0,all.length-24).forEach(r=>st.delete(r.key));
+      }
+      renderRecent();
+    };
+  }catch(e){}
+}
+function idbAll(){
+  return new Promise(async res=>{
+    try{
+      const db=await idbOpen();
+      const req=db.transaction("recent").objectStore("recent").getAll();
+      req.onsuccess=()=>res(req.result||[]);req.onerror=()=>res([]);
+    }catch(e){res([]);}
+  });
+}
+async function renderRecent(){
+  const el=$("#recentList");if(!el)return;
+  const all=(await idbAll()).sort((a,b)=>b.time-a.time);
+  if(!all.length){el.innerHTML='<div style="padding:4px 8px;color:var(--muted);font-size:12px">打开过的文件会出现在这里，关掉页面也能再打开。</div>';return;}
+  el.innerHTML="";
+  for(const r of all.slice(0,14)){
+    const row=document.createElement("div");row.className="recentitem";row.title="重新打开 "+r.name;
+    const when=new Date(r.time);
+    row.innerHTML="<span>"+(ICONS[guessKind(r.name)]||"📄")+'</span><span class="rn">'+esc(r.name)+'</span><span class="rt">'+(when.getMonth()+1)+"/"+when.getDate()+"</span>";
+    row.onclick=async()=>{await openOne(new File([r.blob],r.name,{type:r.type}),null);};
+    el.appendChild(row);
+  }
+}
+async function clearRecent(){
+  try{
+    const db=await idbOpen();
+    db.transaction("recent","readwrite").objectStore("recent").clear();
+    setTimeout(renderRecent,150);toast("最近记录已清空 ✓");
+  }catch(e){toast("清空失败："+e.message);}
+}
+
+/* ===== 工具箱 ===== */
+function showTool(title,html,setup){
+  $("#toolTitle").textContent=title;
+  $("#toolBody").innerHTML=html;
+  $("#toolModal").classList.add("show");
+  toggleMenu(false);
+  if(setup)setup($("#toolBody"));
+}
+function needDocs(n){
+  if(docs.length<n){toast("先打开至少 "+n+" 个文件，再用这个工具",3600);return false;}
+  return true;
+}
+async function docToMd(d){
+  if(d.kind==="markdown")return d.text;
+  if(d.kind==="csv"||d.kind==="sheet"){
+    const out=await buildExport(d,"md").catch(()=>null);
+    if(out)return await out.blob.text();
+  }
+  if(["text","code"].includes(d.kind))return d.text;
+  return htmlToMd(await docHtml(d));
+}
+const TOOLS={
+  open:()=>{toggleMenu(false);pickFiles();},
+  new:()=>{toggleMenu(false);$("#newBtn").click();},
+  folder:async()=>{
+    toggleMenu(false);
+    if(window.showDirectoryPicker){
+      try{
+        const dir=await showDirectoryPicker();
+        const out=[];await handleToFiles(dir,out);
+        if(out.length)await openFiles(out.slice(0,200));
+        else toast("这个文件夹里没找到文件");
+        return;
+      }catch(e){if(e.name==="AbortError")return;}
+    }
+    const inp=document.createElement("input");
+    inp.type="file";inp.webkitdirectory=true;inp.multiple=true;
+    inp.onchange=async()=>{if(inp.files.length)await openFiles([...inp.files].slice(0,200).map(f=>({file:f})));};
+    inp.click();
+  },
+  note:()=>{
+    showTool("📌 随手便签",
+      '<div class="toolform"><textarea id="noteTa" rows="12" placeholder="随手记，自动存在这台电脑的浏览器里…"></textarea>'+
+      '<div class="row"><button class="hbtn primary" id="noteOpen">作为 md 文件打开</button>'+
+      '<button class="hbtn" id="noteDl">下载便签</button></div></div>',
+      body=>{
+        const ta=body.querySelector("#noteTa");
+        try{ta.value=localStorage.getItem("suikai-note")||"";}catch(e){}
+        ta.addEventListener("input",()=>{try{localStorage.setItem("suikai-note",ta.value);}catch(e){}});
+        body.querySelector("#noteOpen").onclick=async()=>{
+          $("#toolModal").classList.remove("show");
+          await openOne(new File([ta.value],"便签.md",{type:"text/markdown"}),null);
+        };
+        body.querySelector("#noteDl").onclick=()=>downloadBlob(new Blob(["\ufeff"+ta.value],{type:"text/markdown;charset=utf-8"}),"便签.md");
+      });
+  },
+  batchConvert:()=>{
+    if(!needDocs(1))return;
+    showTool("🔄 批量转换",
+      "<p>把左边已打开的 <b>"+docs.length+"</b> 个文件全部转成同一种格式，打包成 zip 下载。转不了的会保留原文件并在包里注明。</p>"+
+      '<div class="toolform"><label>转成<select id="bcFmt">'+
+      '<option value="md">Markdown (.md)</option><option value="txt">纯文本 (.txt)</option>'+
+      '<option value="html">网页 (.html)</option><option value="docx">Word (.docx)</option>'+
+      '<option value="csv">CSV（表格类）</option><option value="xlsx">Excel（表格类）</option></select></label>'+
+      '<div class="row"><button class="hbtn primary" id="bcGo">开始转换并下载</button></div>'+
+      '<div id="bcLog" style="font-size:13px;line-height:1.9"></div></div>',
+      body=>{
+        body.querySelector("#bcGo").onclick=async()=>{
+          const fmt=body.querySelector("#bcFmt").value,log=body.querySelector("#bcLog");
+          const zip=new JSZip();let ok=0;
+          for(const d of docs){
+            log.innerHTML+="转换 "+esc(d.name)+" …<br>";
+            try{
+              const supported=(EXPORTS[d.kind]||[]).some(e=>e[0]===fmt);
+              if(!supported)throw new Error("不支持转 "+fmt);
+              const out=await buildExport(d,fmt);
+              zip.file(out.name,out.blob);ok++;
+            }catch(e){
+              zip.file(d.name,new Blob([d.buf]));
+              log.innerHTML+="⚠ "+esc(d.name)+"："+esc(e.message)+"，已保留原文件<br>";
+            }
+          }
+          downloadBlob(await zip.generateAsync({type:"blob"}),"批量转换-"+fmt+".zip");
+          log.innerHTML+="✅ 完成，成功 "+ok+" / "+docs.length+"，zip 已下载。";
+        };
+      });
+  },
+  mergeDocs:async()=>{
+    if(!needDocs(2))return;
+    status("正在合并 "+docs.length+" 个文件…");
+    let md="";
+    for(const d of docs){
+      md+="\n\n# "+baseOf(d.name)+"\n\n";
+      try{md+=await docToMd(d);}catch(e){md+="（此文件无法提取文字："+e.message+"）";}
+      md+="\n\n---\n";
+    }
+    await openOne(new File([md.trim()+"\n"],"合并文档.md",{type:"text/markdown"}),null);
+    const d=active();if(d){d.dirty=true;renderTabs();updateToolbar();}
+    toast("已合并成一篇，在左边最下面，可以继续改或导出 Word",4200);
+  },
+  packAll:async()=>{
+    if(!needDocs(1))return;
+    const zip=new JSZip();
+    for(const d of docs){
+      try{const out=await buildExport(d,nativeFormat(d));zip.file(out.name,out.blob);}
+      catch(e){zip.file(d.name,new Blob([d.buf]));}
+    }
+    downloadBlob(await zip.generateAsync({type:"blob"}),"万象台打包.zip");
+    toast("已打包 "+docs.length+" 个文件 ✓");
+  },
+  renameAll:()=>{
+    if(!needDocs(1))return;
+    showTool("🏷️ 批量改名打包",
+      '<div class="toolform"><label>命名前缀<input id="rnPre" value="文件"></label>'+
+      "<p style='font-size:13px;color:var(--muted)'>会生成 前缀-01、缀-02… 这样的名字（保留原扩展名），打包 zip 下载，原文件不动。</p>"+
+      '<div class="row"><button class="hbtn primary" id="rnGo">改名并打包下载</button></div></div>',
+      body=>{
+        body.querySelector("#rnGo").onclick=async()=>{
+          const pre=body.querySelector("#rnPre").value.trim()||"文件";
+          const zip=new JSZip();
+          docs.forEach((d,i)=>{
+            const ext=d.ext?"."+d.ext:"";
+            zip.file(pre+"-"+String(i+1).padStart(2,"0")+ext,new Blob([d.buf]));
+          });
+          downloadBlob(await zip.generateAsync({type:"blob"}),pre+"-批量改名.zip");
+          toast("已打包 ✓");
+        };
+      });
+  },
+  pdfMerge:async()=>{
+    toggleMenu(false);
+    let pdfs=docs.filter(d=>d.kind==="pdf");
+    if(pdfs.length<2){
+      toast("先选要合并的 PDF（可多选）",3000);
+      const inp=document.createElement("input");
+      inp.type="file";inp.accept=".pdf";inp.multiple=true;
+      const files=await new Promise(res=>{inp.onchange=()=>res([...inp.files]);inp.click();});
+      if(files.length<2){toast("至少选 2 个 PDF 才能合并");return;}
+      pdfs=[];
+      for(const f of files)pdfs.push({name:f.name,buf:await f.arrayBuffer()});
+    }
+    try{
+      status("正在合并 "+pdfs.length+" 个 PDF…");
+      const merged=await PDFLib.PDFDocument.create();
+      for(const p of pdfs){
+        const src=await PDFLib.PDFDocument.load(p.buf,{ignoreEncryption:true});
+        const pages=await merged.copyPages(src,src.getPageIndices());
+        pages.forEach(pg=>merged.addPage(pg));
+      }
+      const bytes=await merged.save();
+      downloadBlob(new Blob([bytes],{type:"application/pdf"}),"合并.pdf");
+      toast("合并完成，共 "+merged.getPageCount()+" 页 ✓",4000);
+    }catch(e){toast("合并失败："+e.message+"（加密 PDF 请先解除密码）",5200);}
+  },
+  pdfImages:async()=>{
+    const d=active();
+    if(!d||d.kind!=="pdf"){toast("先打开一个 PDF，再用这个工具",3600);return;}
+    toggleMenu(false);
+    try{
+      const pdf=await getPdf(d);
+      const zip=new JSZip();
+      for(let i=1;i<=pdf.numPages;i++){
+        status("正在渲染第 "+i+" / "+pdf.numPages+" 页…");
+        const page=await pdf.getPage(i);
+        const vp=page.getViewport({scale:2});
+        const canvas=document.createElement("canvas");
+        canvas.width=vp.width;canvas.height=vp.height;
+        await page.render({canvasContext:canvas.getContext("2d"),viewport:vp}).promise;
+        const blob=await new Promise(r=>canvas.toBlob(r,"image/jpeg",0.9));
+        zip.file(baseOf(d.name)+"-第"+String(i).padStart(2,"0")+"页.jpg",blob);
+      }
+      downloadBlob(await zip.generateAsync({type:"blob"}),baseOf(d.name)+"-图片.zip");
+      toast("PDF 已转成 "+pdf.numPages+" 张图片 ✓");
+    }catch(e){toast("转换失败："+e.message,4500);}
+  },
+  imageTools:()=>{
+    const d=active();
+    if(!d||d.kind!=="image"){toast("先打开一张图片，再用这个工具",3600);return;}
+    showTool("🎨 图片压缩 / 改尺寸",
+      '<div class="toolform">'+
+      '<label>目标宽度（像素，0=原宽）<input id="imW" type="number" value="1280" min="0"></label>'+
+      '<label>质量（1-100，越小文件越小）<input id="imQ" type="range" min="10" max="100" value="82"></label>'+
+      '<label>格式<select id="imFmt"><option value="image/jpeg">JPG（最小）</option><option value="image/webp">WebP</option><option value="image/png">PNG（无损）</option></select></label>'+
+      '<div class="row"><button class="hbtn primary" id="imGo">处理并下载</button>'+
+      '<button class="hbtn" id="imPdf">转成 PDF</button></div>'+
+      '<div id="imLog" style="font-size:13px"></div></div>',
+      body=>{
+        const process=async()=>{
+          const img=new Image();img.src=d.url;await img.decode();
+          const tw=+body.querySelector("#imW").value||img.naturalWidth;
+          const scale=Math.min(1,tw/img.naturalWidth);
+          const canvas=document.createElement("canvas");
+          canvas.width=Math.round(img.naturalWidth*scale);
+          canvas.height=Math.round(img.naturalHeight*scale);
+          const ctx=canvas.getContext("2d");
+          const fmt=body.querySelector("#imFmt").value;
+          if(fmt==="image/jpeg"){ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);}
+          ctx.drawImage(img,0,0,canvas.width,canvas.height);
+          const q=+body.querySelector("#imQ").value/100;
+          const blob=await new Promise(r=>canvas.toBlob(r,fmt,q));
+          return{blob,canvas,fmt};
+        };
+        body.querySelector("#imGo").onclick=async()=>{
+          const{blob,canvas,fmt}=await process();
+          const ext=fmt==="image/jpeg"?"jpg":fmt.split("/")[1];
+          downloadBlob(blob,baseOf(d.name)+"-压缩."+ext);
+          body.querySelector("#imLog").textContent="原图 "+fmtSize(d.size)+" → 新图 "+fmtSize(blob.size)+"（"+canvas.width+"×"+canvas.height+"）";
+        };
+        body.querySelector("#imPdf").onclick=async()=>{
+          const{blob,canvas}=await process();
+          const pdf=await PDFLib.PDFDocument.create();
+          const bytes=new Uint8Array(await blob.arrayBuffer());
+          const embedded=blob.type==="image/png"?await pdf.embedPng(bytes):await pdf.embedJpg(bytes);
+          const page=pdf.addPage([canvas.width,canvas.height]);
+          page.drawImage(embedded,{x:0,y:0,width:canvas.width,height:canvas.height});
+          downloadBlob(new Blob([await pdf.save()],{type:"application/pdf"}),baseOf(d.name)+".pdf");
+          toast("图片已转成 PDF ✓");
+        };
+      });
+  },
+  qr:()=>{
+    showTool("▦ 二维码生成",
+      '<div class="toolform"><label>内容（网址、文字、WiFi 密码都行）<textarea id="qrText" rows="3" placeholder="https://…"></textarea></label>'+
+      '<div id="qrOut" style="text-align:center;padding:8px"></div>'+
+      '<div class="row"><button class="hbtn primary" id="qrGo">生成</button>'+
+      '<button class="hbtn" id="qrDl" disabled>下载二维码图片</button></div></div>',
+      body=>{
+        let canvas=null;
+        body.querySelector("#qrGo").onclick=()=>{
+          const text=body.querySelector("#qrText").value.trim();
+          if(!text){toast("先输入内容");return;}
+          try{
+            const qr=qrcode(0,"M");qr.addData(text);qr.make();
+            const n=qr.getModuleCount(),cell=8,margin=24,size=n*cell+margin*2;
+            canvas=document.createElement("canvas");canvas.width=size;canvas.height=size;
+            const ctx=canvas.getContext("2d");
+            ctx.fillStyle="#fff";ctx.fillRect(0,0,size,size);ctx.fillStyle="#000";
+            for(let r=0;r<n;r++)for(let c=0;c<n;c++)
+              if(qr.isDark(r,c))ctx.fillRect(margin+c*cell,margin+r*cell,cell,cell);
+            const out=body.querySelector("#qrOut");out.innerHTML="";
+            canvas.style.maxWidth="280px";canvas.style.borderRadius="10px";
+            out.appendChild(canvas);
+            body.querySelector("#qrDl").disabled=false;
+          }catch(e){toast("生成失败，内容可能太长："+e.message,4500);}
+        };
+        body.querySelector("#qrDl").onclick=()=>{
+          if(canvas)canvas.toBlob(b=>downloadBlob(b,"二维码.png"),"image/png");
+        };
+      });
+  },
+  tableTools:()=>{
+    const d=active();
+    if(!d||!["sheet","csv"].includes(d.kind)){toast("先打开一个表格（xlsx/csv），再用这个工具",3600);return;}
+    const rows=d.kind==="csv"?(d.extra.rows||parseCsv(d.text,d.extra.delim||",")):(d.extra.sheetRows[d.extra.sheet]||[]);
+    const cols=Math.max(0,...rows.map(r=>r.length));
+    let empty=0,total=0;
+    const colStats=[];
+    for(let c=0;c<cols;c++){
+      const vals=rows.slice(1).map(r=>r[c]).filter(v=>v!==""&&v!=null);
+      const nums=vals.map(Number).filter(v=>!isNaN(v));
+      if(nums.length>=Math.max(1,vals.length*0.8)&&nums.length)
+        colStats.push({name:rows[0][c]||("列"+(c+1)),sum:nums.reduce((a,b)=>a+b,0),avg:nums.reduce((a,b)=>a+b,0)/nums.length,min:Math.min(...nums),max:Math.max(...nums),n:nums.length});
+    }
+    rows.forEach(r=>r.forEach(c=>{total++;if(c===""||c==null)empty++;}));
+    const seen=new Set();let dup=0;
+    rows.forEach(r=>{const k=JSON.stringify(r);if(seen.has(k))dup++;else seen.add(k);});
+    showTool("📊 表格体检 — "+d.name,
+      '<div class="statgrid">'+
+      '<div class="statbox"><b>'+rows.length+'</b><span>行</span></div>'+
+      '<div class="statbox"><b>'+cols+'</b><span>列</span></div>'+
+      '<div class="statbox"><b>'+empty+'</b><span>空单元格</span></div>'+
+      '<div class="statbox"><b>'+dup+'</b><span>重复行</span></div></div>'+
+      (colStats.length?"<h4>数值列统计</h4><table><tr><th>列</th><th>个数</th><th>合计</th><th>平均</th><th>最小</th><th>最大</th></tr>"+
+        colStats.map(s=>"<tr><td>"+esc(s.name)+"</td><td>"+s.n+"</td><td>"+(+s.sum.toFixed(2)).toLocaleString()+"</td><td>"+(+s.avg.toFixed(2)).toLocaleString()+"</td><td>"+s.min+"</td><td>"+s.max+"</td></tr>").join("")+"</table>"
+        :"<p style='color:var(--muted)'>没识别出数值列。</p>")+
+      '<div class="toolform"><div class="row"><button class="hbtn primary" id="ttDedupe" '+(dup?"":"disabled")+'>删除 '+dup+' 行重复行</button></div></div>',
+      body=>{
+        const btn=body.querySelector("#ttDedupe");
+        if(btn)btn.onclick=async()=>{
+          const seen2=new Set(),kept=[];
+          rows.forEach((r,i)=>{const k=JSON.stringify(r);if(i===0||!seen2.has(k)){kept.push(r);seen2.add(k);}});
+          if(d.kind==="csv"){d.extra.rows=kept;d.text=toCsv(kept,d.extra.delim||",");d.extra.rowsFrom=d.text;}
+          else d.extra.sheetRows[d.extra.sheet]=kept;
+          markDirty(d);
+          $("#toolModal").classList.remove("show");
+          await renderDoc(true);
+          toast("已删除重复行，记得 Ctrl+S 保存");
+        };
+      });
+  },
+  textTools:()=>{
+    const d=active();
+    if(!d||!d.text){toast("先打开一个文本类文件（md/txt/代码…）",3600);return;}
+    const chars=d.text.replace(/\s/g,"").length;
+    const cn=(d.text.match(/[\u4e00-\u9fff]/g)||[]).length;
+    const lines=d.text.split("\n").length;
+    const blank=d.text.split("\n").filter(l=>!l.trim()).length;
+    showTool("🧹 文本清理 — "+d.name,
+      '<div class="statgrid">'+
+      '<div class="statbox"><b>'+chars.toLocaleString()+'</b><span>总字数（不含空白）</span></div>'+
+      '<div class="statbox"><b>'+cn.toLocaleString()+'</b><span>汉字</span></div>'+
+      '<div class="statbox"><b>'+lines.toLocaleString()+'</b><span>行</span></div>'+
+      '<div class="statbox"><b>'+blank+'</b><span>空行</span></div></div>'+
+      '<div class="toolform">'+
+      '<label>查找<input id="txFind" placeholder="要找的文字"></label>'+
+      '<label>替换为<input id="txRep" placeholder="替换成的文字（可空=删除）"></label>'+
+      '<div class="row"><button class="hbtn primary" id="txReplace">全部替换</button></div>'+
+      '<div class="row">'+
+      '<button class="hbtn" data-act="blank">去空行</button>'+
+      '<button class="hbtn" data-act="dedupe">去重复行</button>'+
+      '<button class="hbtn" data-act="trim">去行尾空格</button>'+
+      '<button class="hbtn" data-act="upper">英文大写</button>'+
+      '<button class="hbtn" data-act="lower">英文小写</button>'+
+      "</div></div>",
+      body=>{
+        const apply=async(fn,label)=>{
+          const before=d.text;d.text=fn(d.text);
+          if(d.text!==before){markDirty(d);$("#toolModal").classList.remove("show");await renderDoc(true);toast(label+"完成，记得 Ctrl+S 保存");}
+          else toast("没有需要改的");
+        };
+        body.querySelector("#txReplace").onclick=()=>{
+          const f=body.querySelector("#txFind").value;
+          if(!f){toast("先输入要查找的文字");return;}
+          const count=d.text.split(f).length-1;
+          apply(t=>t.split(f).join(body.querySelector("#txRep").value),"替换 "+count+" 处");
+        };
+        body.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{
+          const act=b.dataset.act;
+          if(act==="blank")apply(t=>t.split("\n").filter(l=>l.trim()).join("\n"),"去空行");
+          if(act==="dedupe")apply(t=>[...new Set(t.split("\n"))].join("\n"),"去重复行");
+          if(act==="trim")apply(t=>t.split("\n").map(l=>l.replace(/\s+$/,"")).join("\n"),"去行尾空格");
+          if(act==="upper")apply(t=>t.toUpperCase(),"转大写");
+          if(act==="lower")apply(t=>t.toLowerCase(),"转小写");
+        });
+      });
+  },
+  diff:()=>{
+    const textDocs=docs.filter(d=>d.text);
+    if(textDocs.length<2){toast("先打开两个文本类文件，再来对比",3600);return;}
+    const opts=textDocs.map(d=>'<option value="'+d.id+'">'+esc(d.name)+"</option>").join("");
+    showTool("⚖️ 两份文件对比",
+      '<div class="toolform"><label>旧版<select id="dfA">'+opts+'</select></label>'+
+      '<label>新版<select id="dfB">'+opts+'</select></label>'+
+      '<div class="row"><button class="hbtn primary" id="dfGo">开始对比</button></div>'+
+      '<div id="dfOut" style="max-height:46vh;overflow:auto"></div></div>',
+      body=>{
+        const selB=body.querySelector("#dfB");
+        if(selB.options.length>1)selB.selectedIndex=1;
+        body.querySelector("#dfGo").onclick=()=>{
+          const a=docs.find(d=>d.id===+body.querySelector("#dfA").value);
+          const b=docs.find(d=>d.id===+selB.value);
+          const A=a.text.split("\n"),B=b.text.split("\n");
+          if(A.length>3000||B.length>3000){toast("文件太大（超过 3000 行），对比会很慢，已取消",4500);return;}
+          const dp=Array.from({length:A.length+1},()=>new Uint16Array(B.length+1));
+          for(let i=A.length-1;i>=0;i--)for(let j=B.length-1;j>=0;j--)
+            dp[i][j]=A[i]===B[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+          let i=0,j=0,html="",add=0,del=0;
+          while(i<A.length&&j<B.length){
+            if(A[i]===B[j]){html+='<div class="diffline">'+esc(A[i]||" ")+"</div>";i++;j++;}
+            else if(dp[i+1][j]>=dp[i][j+1]){html+='<div class="diffline diffdel">− '+esc(A[i])+"</div>";i++;del++;}
+            else{html+='<div class="diffline diffadd">＋ '+esc(B[j])+"</div>";j++;add++;}
+          }
+          while(i<A.length){html+='<div class="diffline diffdel">− '+esc(A[i++])+"</div>";del++;}
+          while(j<B.length){html+='<div class="diffline diffadd">＋ '+esc(B[j++])+"</div>";add++;}
+          body.querySelector("#dfOut").innerHTML=
+            "<p style='font-size:13px'>新增 <b style='color:var(--accent2)'>"+add+"</b> 行，删除 <b style='color:var(--accent)'>"+del+"</b> 行</p>"+html;
+        };
+      });
+  },
+  fileCheck:async()=>{
+    const d=active();
+    if(!d){toast("先打开一个文件",3000);return;}
+    toggleMenu(false);
+    const u8=new Uint8Array(d.buf.slice(0,8));
+    const hex=[...u8].map(b=>b.toString(16).padStart(2,"0")).join(" ");
+    let real="未知/文本类";
+    if(u8[0]===0x50&&u8[1]===0x4B)real="ZIP 家族（docx/xlsx/pptx/epub/zip 本质都是它）";
+    else if(String.fromCharCode(...u8.slice(0,4))==="%PDF")real="PDF";
+    else if(u8[0]===0x89&&u8[1]===0x50)real="PNG 图片";
+    else if(u8[0]===0xFF&&u8[1]===0xD8)real="JPEG 图片";
+    else if(u8[0]===0xD0&&u8[1]===0xCF)real="老版 Office（doc/xls/ppt）";
+    else if(String.fromCharCode(...u8.slice(0,3))==="GIF")real="GIF 图片";
+    else if(isProbablyText(d.buf))real="纯文本";
+    let hash="（此环境算不了）";
+    try{
+      const digest=await crypto.subtle.digest("SHA-256",d.buf);
+      hash=[...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,"0")).join("");
+    }catch(e){}
+    const dupes=docs.filter(x=>x.id!==d.id&&x.size===d.size);
+    showTool("🩺 文件体检 — "+d.name,
+      "<table>"+
+      "<tr><th style='width:110px'>扩展名</th><td>."+esc(d.ext||"（无）")+"</td></tr>"+
+      "<tr><th>真实类型</th><td>"+esc(real)+"（按文件头识别，改名骗不了它）</td></tr>"+
+      "<tr><th>大小</th><td>"+fmtSize(d.size)+"</td></tr>"+
+      "<tr><th>文件头</th><td style='font-family:Consolas,monospace'>"+hex+"</td></tr>"+
+      "<tr><th>SHA-256 指纹</th><td style='font-family:Consolas,monospace;font-size:11.5px;word-break:break-all'>"+hash+"</td></tr>"+
+      "<tr><th>疑似重复</th><td>"+(dupes.length?"已打开文件里有 "+dupes.length+" 个大小相同："+dupes.map(x=>esc(x.name)).join("、"):"已打开文件里没发现同大小的")+"</td></tr>"+
+      "</table><p style='font-size:13px;color:var(--muted)'>指纹相同 = 文件内容完全一致，适合核对两个文件是不是同一份。</p>");
+  },
+  fullscreen:()=>{toggleMenu(false);if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>toast("浏览器没让全屏"));},
+  theme:()=>{toggleMenu(false);$("#themeBtn").click();},
+  sidebar:()=>{
+    toggleMenu(false);
+    const sb=$("#sidebar");
+    if(innerWidth<=820)sb.classList.toggle("open");
+    else sb.style.display=sb.style.display==="none"?"":"none";
+  },
+  help:()=>{toggleMenu(false);$("#helpModal").classList.add("show");},
+  clearRecent:()=>{toggleMenu(false);clearRecent();}
+};
+
+/* ===== 实用工具箱（二） ===== */
+function activeTableRows(d){
+  if(!d)return null;
+  if(d.kind==="csv")return d.extra.rows||parseCsv(d.text,d.extra.delim||",");
+  if(d.kind==="sheet"){
+    if(!d.extra.wb)return null;
+    return d.extra.sheetRows[d.extra.sheet]||XLSX.utils.sheet_to_json(d.extra.wb.Sheets[d.extra.sheet],{header:1,defval:"",raw:false});
+  }
+  return null;
+}
+function needTable(){
+  const d=active(),rows=activeTableRows(d);
+  if(!rows){toast("先打开一个表格（xlsx/csv），再用这个工具",3600);return null;}
+  return{d,rows};
+}
+function colOptions(rows,sel){
+  return (rows[0]||[]).map((h,i)=>'<option value="'+i+'"'+(i===sel?" selected":"")+">"+esc(h||("列"+(i+1)))+"</option>").join("");
+}
+async function openCsvDoc(name,rows){
+  await openOne(new File(["\ufeff"+toCsv(rows,",")],name,{type:"text/csv"}),null);
+  const d=active();if(d){d.dirty=true;renderTabs();updateToolbar();}
+}
+Object.assign(TOOLS,{
+  pdfSplit:()=>{
+    const d=active();
+    if(!d||d.kind!=="pdf"){toast("先打开一个 PDF，再拆分",3400);return;}
+    showTool("✂️ 拆分 PDF — "+d.name,
+      '<div class="toolform"><label>要抽出的页（例：1-3,5,8-10）<input id="psRange" placeholder="1-3,5"></label>'+
+      '<div class="row"><button class="hbtn primary" id="psGo">抽出并下载</button>'+
+      '<button class="hbtn" id="psEach">每页拆成一个文件（zip）</button></div></div>',
+      body=>{
+        const load=()=>PDFLib.PDFDocument.load(d.buf,{ignoreEncryption:true});
+        body.querySelector("#psGo").onclick=async()=>{
+          try{
+            const src=await load(),total=src.getPageCount(),pages=new Set();
+            for(const part of body.querySelector("#psRange").value.split(/[,，]/)){
+              const m=/^\s*(\d+)\s*-\s*(\d+)\s*$/.exec(part),one=/^\s*(\d+)\s*$/.exec(part);
+              if(m)for(let i=+m[1];i<=+m[2];i++)pages.add(i);
+              else if(one)pages.add(+one[1]);
+            }
+            const idx=[...pages].filter(p=>p>=1&&p<=total).sort((a,b)=>a-b).map(p=>p-1);
+            if(!idx.length){toast("页码没填对，这个 PDF 共 "+total+" 页",4200);return;}
+            const out=await PDFLib.PDFDocument.create();
+            (await out.copyPages(src,idx)).forEach(p=>out.addPage(p));
+            downloadBlob(new Blob([await out.save()],{type:"application/pdf"}),baseOf(d.name)+"-抽取"+idx.length+"页.pdf");
+            toast("已抽出 "+idx.length+" 页 ✓");
+          }catch(e){toast("拆分失败："+e.message,4500);}
+        };
+        body.querySelector("#psEach").onclick=async()=>{
+          try{
+            const src=await load(),zip=new JSZip();
+            for(let i=0;i<src.getPageCount();i++){
+              const out=await PDFLib.PDFDocument.create();
+              (await out.copyPages(src,[i])).forEach(p=>out.addPage(p));
+              zip.file(baseOf(d.name)+"-第"+String(i+1).padStart(2,"0")+"页.pdf",await out.save());
+            }
+            downloadBlob(await zip.generateAsync({type:"blob"}),baseOf(d.name)+"-逐页.zip");
+            toast("已逐页拆分 ✓");
+          }catch(e){toast("拆分失败："+e.message,4500);}
+        };
+      });
+  },
+  pdfStamp:()=>{
+    const d=active();
+    if(!d||d.kind!=="pdf"){toast("先打开一个 PDF",3400);return;}
+    showTool("🔢 PDF 加页码 / 水印",
+      '<div class="toolform"><label>水印文字（英文/数字，留空只加页码）<input id="pwText" placeholder="CONFIDENTIAL"></label>'+
+      '<div class="row"><button class="hbtn primary" id="pwGo">生成并下载</button></div>'+
+      "<p style='font-size:12.5px;color:var(--muted)'>页码加在每页底部中央。中文水印需要嵌入中文字体，体积太大，所以水印限英文数字。</p></div>",
+      body=>{
+        body.querySelector("#pwGo").onclick=async()=>{
+          try{
+            const pdf=await PDFLib.PDFDocument.load(d.buf,{ignoreEncryption:true});
+            const font=await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
+            const wm=body.querySelector("#pwText").value.trim();
+            const pages=pdf.getPages();
+            pages.forEach((page,i)=>{
+              const{width,height}=page.getSize();
+              const label=(i+1)+" / "+pages.length;
+              page.drawText(label,{x:width/2-font.widthOfTextAtSize(label,10)/2,y:22,size:10,font,color:PDFLib.rgb(.45,.4,.35)});
+              if(wm){
+                const size=Math.min(64,width/wm.length*1.4);
+                page.drawText(wm,{x:width/2-font.widthOfTextAtSize(wm,size)/2,y:height/2,size,font,
+                  color:PDFLib.rgb(.7,.35,.15),opacity:.16,rotate:PDFLib.degrees(32)});
+              }
+            });
+            downloadBlob(new Blob([await pdf.save()],{type:"application/pdf"}),baseOf(d.name)+"-页码版.pdf");
+            toast("已生成 ✓");
+          }catch(e){toast("失败："+e.message,4500);}
+        };
+      });
+  },
+  pdfText:async()=>{
+    const d=active();
+    if(!d||d.kind!=="pdf"){toast("先打开一个 PDF",3400);return;}
+    toggleMenu(false);status("正在提取 PDF 全文…");
+    try{
+      const text=await extractPdfText(d);
+      await openOne(new File([text],baseOf(d.name)+"-全文.md",{type:"text/markdown"}),null);
+      const nd=active();if(nd){nd.dirty=true;renderTabs();updateToolbar();}
+      toast("全文已提取成可编辑文件 ✓",3800);
+    }catch(e){toast("提取失败，可能是扫描版 PDF（没有文字层）",4500);}
+  },
+  imagesToPdf:async()=>{
+    const imgs=docs.filter(d=>d.kind==="image");
+    if(!imgs.length){toast("先打开几张图片，再合并成 PDF",3600);return;}
+    toggleMenu(false);status("正在把 "+imgs.length+" 张图片合成 PDF…");
+    try{
+      const pdf=await PDFLib.PDFDocument.create();
+      for(const d of imgs){
+        const img=new Image();img.src=d.url;await img.decode();
+        const canvas=document.createElement("canvas");
+        canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+        const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(img,0,0);
+        const blob=await new Promise(r=>canvas.toBlob(r,"image/jpeg",0.9));
+        const embedded=await pdf.embedJpg(new Uint8Array(await blob.arrayBuffer()));
+        const page=pdf.addPage([canvas.width,canvas.height]);
+        page.drawImage(embedded,{x:0,y:0,width:canvas.width,height:canvas.height});
+      }
+      downloadBlob(new Blob([await pdf.save()],{type:"application/pdf"}),"图片合集.pdf");
+      toast(imgs.length+" 张图片已合成 PDF ✓");
+    }catch(e){toast("失败："+e.message,4500);}
+  },
+  imageStitch:async()=>{
+    const imgs=docs.filter(d=>d.kind==="image");
+    if(imgs.length<2){toast("先打开至少 2 张图片，再拼接",3600);return;}
+    toggleMenu(false);status("正在拼接 "+imgs.length+" 张图片…");
+    const loaded=[];
+    for(const d of imgs){const img=new Image();img.src=d.url;await img.decode();loaded.push(img);}
+    const W=Math.max(...loaded.map(i=>i.naturalWidth));
+    const heights=loaded.map(i=>Math.round(i.naturalHeight*W/i.naturalWidth));
+    const H=heights.reduce((a,b)=>a+b,0);
+    if(H>30000){toast("拼出来太长了（超过 30000 像素），先压缩图片再拼",4500);return;}
+    const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
+    const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);
+    let y=0;loaded.forEach((img,i)=>{ctx.drawImage(img,0,y,W,heights[i]);y+=heights[i];});
+    canvas.toBlob(b=>{downloadBlob(b,"拼接长图.jpg");toast("长图已生成 "+W+"×"+H+" ✓");},"image/jpeg",0.9);
+  },
+  imageWatermark:()=>{
+    const d=active();
+    if(!d||d.kind!=="image"){toast("先打开一张图片",3400);return;}
+    showTool("💧 图片加水印",
+      '<div class="toolform"><label>水印文字<input id="wmText" value="仅供内部使用"></label>'+
+      '<label>透明度<input id="wmAlpha" type="range" min="5" max="60" value="22"></label>'+
+      '<div class="row"><button class="hbtn primary" id="wmGo">生成并下载</button></div></div>',
+      body=>{
+        body.querySelector("#wmGo").onclick=async()=>{
+          const img=new Image();img.src=d.url;await img.decode();
+          const canvas=document.createElement("canvas");
+          canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+          const ctx=canvas.getContext("2d");ctx.drawImage(img,0,0);
+          const text=body.querySelector("#wmText").value||"水印";
+          const fs=Math.max(20,canvas.width/14);
+          ctx.font="bold "+fs+"px 'Microsoft YaHei',sans-serif";
+          ctx.fillStyle="rgba(120,60,20,"+(+body.querySelector("#wmAlpha").value/100)+")";
+          ctx.save();ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(-Math.PI/7);
+          const tw=ctx.measureText(text).width;
+          for(let yy=-canvas.height;yy<canvas.height;yy+=fs*3.2)
+            for(let xx=-canvas.width;xx<canvas.width;xx+=tw+fs*2)
+              ctx.fillText(text,xx,yy);
+          ctx.restore();
+          canvas.toBlob(b=>{downloadBlob(b,baseOf(d.name)+"-水印.jpg");toast("水印图已生成 ✓");},"image/jpeg",0.92);
+        };
+      });
+  },
+  batchImage:()=>{
+    const imgs=docs.filter(d=>d.kind==="image");
+    if(!imgs.length){toast("先打开几张图片",3400);return;}
+    showTool("🗜️ 批量压缩图片",
+      "<p>已打开 <b>"+imgs.length+"</b> 张图片。</p>"+
+      '<div class="toolform"><label>最大宽度（像素）<input id="biW" type="number" value="1600"></label>'+
+      '<label>质量（10-100）<input id="biQ" type="range" min="10" max="100" value="80"></label>'+
+      '<div class="row"><button class="hbtn primary" id="biGo">全部压缩并打包下载</button></div>'+
+      '<div id="biLog" style="font-size:13px;line-height:1.9"></div></div>',
+      body=>{
+        body.querySelector("#biGo").onclick=async()=>{
+          const maxW=+body.querySelector("#biW").value||1600,q=+body.querySelector("#biQ").value/100;
+          const zip=new JSZip();let before=0,after=0;
+          for(const d of imgs){
+            const img=new Image();img.src=d.url;await img.decode();
+            const scale=Math.min(1,maxW/img.naturalWidth);
+            const canvas=document.createElement("canvas");
+            canvas.width=Math.round(img.naturalWidth*scale);canvas.height=Math.round(img.naturalHeight*scale);
+            const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
+            ctx.drawImage(img,0,0,canvas.width,canvas.height);
+            const blob=await new Promise(r=>canvas.toBlob(r,"image/jpeg",q));
+            zip.file(baseOf(d.name)+".jpg",blob);
+            before+=d.size;after+=blob.size;
+            body.querySelector("#biLog").innerHTML+=esc(d.name)+"："+fmtSize(d.size)+" → "+fmtSize(blob.size)+"<br>";
+          }
+          downloadBlob(await zip.generateAsync({type:"blob"}),"压缩图片.zip");
+          body.querySelector("#biLog").innerHTML+="✅ 总计 "+fmtSize(before)+" → "+fmtSize(after);
+        };
+      });
+  },
+  chartTool:()=>{
+    const t=needTable();if(!t)return;
+    const{rows}=t;
+    showTool("📈 表格变图表 — "+t.d.name,
+      '<div class="toolform"><label>名称列（横轴/分类）<select id="chName">'+colOptions(rows,0)+'</select></label>'+
+      '<label>数值列<select id="chVal">'+colOptions(rows,1)+'</select></label>'+
+      '<label>图型<select id="chType"><option value="bar">柱状图</option><option value="line">折线图</option><option value="pie">饼图</option></select></label>'+
+      '<div class="row"><button class="hbtn primary" id="chGo">生成图表</button>'+
+      '<button class="hbtn" id="chDl" disabled>下载图表图片</button></div>'+
+      '<div id="chOut" style="text-align:center"></div></div>',
+      body=>{
+        let canvas=null;
+        body.querySelector("#chGo").onclick=()=>{
+          const ni=+body.querySelector("#chName").value,vi=+body.querySelector("#chVal").value;
+          const type=body.querySelector("#chType").value;
+          const data=rows.slice(1).map(r=>({name:String(r[ni]??""),v:Number(r[vi])}))
+            .filter(x=>x.name&&!isNaN(x.v)).slice(0,30);
+          if(!data.length){toast("数值列没识别出数字，换一列试试",4200);return;}
+          canvas=document.createElement("canvas");canvas.width=1080;canvas.height=640;
+          const ctx=canvas.getContext("2d");
+          ctx.fillStyle="#fffdf8";ctx.fillRect(0,0,1080,640);
+          const colors=["#b3541e","#1f6f5b","#d98a3d","#4a7fb5","#8a5ba6","#c24b6a","#5b8a3c","#888"];
+          ctx.fillStyle="#26221c";ctx.font="bold 26px 'Microsoft YaHei',sans-serif";ctx.textAlign="center";
+          ctx.fillText((rows[0][vi]||"数值")+" · 按 "+(rows[0][ni]||"分类"),540,44);
+          const max=Math.max(...data.map(x=>x.v),1);
+          if(type==="pie"){
+            const total=data.reduce((a,x)=>a+Math.max(0,x.v),0)||1;
+            let ang=-Math.PI/2;
+            data.forEach((x,i)=>{
+              const sweep=Math.max(0,x.v)/total*Math.PI*2;
+              ctx.beginPath();ctx.moveTo(400,350);
+              ctx.arc(400,350,240,ang,ang+sweep);ctx.closePath();
+              ctx.fillStyle=colors[i%colors.length];ctx.fill();ang+=sweep;
+              ctx.fillStyle="#26221c";ctx.font="19px 'Microsoft YaHei',sans-serif";ctx.textAlign="left";
+              ctx.fillRect(710,110+i*34,18,18);
+              ctx.fillText(x.name+"  "+x.v+"（"+(x.v/total*100).toFixed(1)+"%）",738,126+i*34);
+            });
+          }else{
+            const L=90,R=1030,T=90,B=540,bw=(R-L)/data.length;
+            ctx.strokeStyle="#ddd3c0";ctx.lineWidth=1;
+            for(let g=0;g<=4;g++){
+              const yy=B-(B-T)*g/4;
+              ctx.beginPath();ctx.moveTo(L,yy);ctx.lineTo(R,yy);ctx.stroke();
+              ctx.fillStyle="#7a7264";ctx.font="16px sans-serif";ctx.textAlign="right";
+              ctx.fillText(String(Math.round(max*g/4*100)/100),L-10,yy+5);
+            }
+            data.forEach((x,i)=>{
+              const cx=L+bw*i+bw/2,h=(B-T)*x.v/max;
+              if(type==="bar"){
+                ctx.fillStyle=colors[i%colors.length];
+                ctx.fillRect(cx-bw*0.32,B-h,bw*0.64,h);
+              }
+              ctx.fillStyle="#26221c";ctx.font="17px 'Microsoft YaHei',sans-serif";ctx.textAlign="center";
+              ctx.fillText(String(x.v),cx,B-h-10);
+              ctx.save();ctx.translate(cx,B+16);ctx.rotate(data.length>8?-0.5:0);
+              ctx.textAlign=data.length>8?"right":"center";
+              ctx.fillText(x.name.slice(0,10),0,14);ctx.restore();
+            });
+            if(type==="line"){
+              ctx.beginPath();ctx.strokeStyle="#b3541e";ctx.lineWidth=3.5;
+              data.forEach((x,i)=>{
+                const cx=L+bw*i+bw/2,yy=B-(B-T)*x.v/max;
+                i?ctx.lineTo(cx,yy):ctx.moveTo(cx,yy);
+              });
+              ctx.stroke();
+              data.forEach((x,i)=>{
+                const cx=L+bw*i+bw/2,yy=B-(B-T)*x.v/max;
+                ctx.beginPath();ctx.arc(cx,yy,6,0,7);ctx.fillStyle="#1f6f5b";ctx.fill();
+              });
+            }
+          }
+          const out=body.querySelector("#chOut");out.innerHTML="";
+          canvas.style.maxWidth="100%";canvas.style.borderRadius="12px";
+          out.appendChild(canvas);
+          body.querySelector("#chDl").disabled=false;
+        };
+        body.querySelector("#chDl").onclick=()=>{
+          if(canvas)canvas.toBlob(b=>downloadBlob(b,"图表.png"),"image/png");
+        };
+      });
+  },
+  tableMerge:async()=>{
+    const tables=docs.filter(d=>["sheet","csv"].includes(d.kind));
+    if(tables.length<2){toast("先打开至少 2 个表格，再合并",3600);return;}
+    toggleMenu(false);status("正在合并 "+tables.length+" 个表格…");
+    let header=null;const out=[];
+    for(const d of tables){
+      if(d.kind==="sheet"&&!d.extra.wb)await renderSheet(d);
+      const rows=activeTableRows(d);if(!rows||!rows.length)continue;
+      if(!header){header=[...rows[0],"来源文件"];out.push(header);}
+      rows.slice(1).forEach(r=>{
+        const row=header.slice(0,-1).map((_,i)=>r[i]??"");
+        row.push(d.name);out.push(row);
+      });
+    }
+    await openCsvDoc("合并总表.csv",out);
+    toast("已合并 "+tables.length+" 个表，共 "+(out.length-1)+" 行 ✓",4200);
+  },
+  tableSplit:()=>{
+    const t=needTable();if(!t)return;
+    const{rows}=t;
+    showTool("✂️ 按列拆分表 — "+t.d.name,
+      '<div class="toolform"><label>按哪一列拆（相同值归一个文件）<select id="tsCol">'+colOptions(rows,0)+'</select></label>'+
+      '<div class="row"><button class="hbtn primary" id="tsGo">拆分并打包下载</button></div>'+
+      '<div id="tsLog" style="font-size:13px;line-height:1.9"></div></div>',
+      body=>{
+        body.querySelector("#tsGo").onclick=async()=>{
+          const ci=+body.querySelector("#tsCol").value;
+          const groups=new Map();
+          rows.slice(1).forEach(r=>{
+            const k=String(r[ci]??"（空）")||"（空）";
+            if(!groups.has(k))groups.set(k,[rows[0]]);
+            groups.get(k).push(r);
+          });
+          const zip=new JSZip();
+          for(const[k,gr]of groups)
+            zip.file(k.replace(/[\\/:*?"<>|]/g,"_")+".csv",new Blob(["\ufeff"+toCsv(gr,",")],{type:"text/csv;charset=utf-8"}));
+          downloadBlob(await zip.generateAsync({type:"blob"}),baseOf(t.d.name)+"-拆分.zip");
+          body.querySelector("#tsLog").innerHTML="✅ 拆成 "+groups.size+" 个文件："+
+            [...groups.entries()].map(([k,gr])=>esc(k)+"（"+(gr.length-1)+"行）").join("、");
+        };
+      });
+  },
+  pivotTool:()=>{
+    const t=needTable();if(!t)return;
+    const{rows}=t;
+    showTool("🧮 分组汇总 — "+t.d.name,
+      '<div class="toolform"><label>按哪一列分组<select id="pvGroup">'+colOptions(rows,0)+'</select></label>'+
+      '<label>汇总哪一列（数值）<select id="pvVal">'+colOptions(rows,1)+'</select></label>'+
+      '<div class="row"><button class="hbtn primary" id="pvGo">汇总并打开结果</button></div></div>',
+      body=>{
+        body.querySelector("#pvGo").onclick=async()=>{
+          const gi=+body.querySelector("#pvGroup").value,vi=+body.querySelector("#pvVal").value;
+          const map=new Map();
+          rows.slice(1).forEach(r=>{
+            const k=String(r[gi]??"（空）")||"（空）";
+            if(!map.has(k))map.set(k,{n:0,sum:0});
+            const e=map.get(k);e.n++;
+            const v=Number(r[vi]);if(!isNaN(v))e.sum+=v;
+          });
+          const out=[[rows[0][gi]||"分组","条数",(rows[0][vi]||"数值")+"合计","平均"]];
+          [...map.entries()].sort((a,b)=>b[1].sum-a[1].sum)
+            .forEach(([k,e])=>out.push([k,e.n,Math.round(e.sum*100)/100,Math.round(e.sum/e.n*100)/100]));
+          $("#toolModal").classList.remove("show");
+          await openCsvDoc("分组汇总.csv",out);
+          toast("汇总完成，共 "+map.size+" 组 ✓");
+        };
+      });
+  },
+  columnTool:()=>{
+    const t=needTable();if(!t)return;
+    const{rows}=t;
+    showTool("🗂️ 选列与筛选 — "+t.d.name,
+      '<div class="toolform"><label>保留哪些列（勾选）</label><div id="ctCols" style="display:flex;flex-wrap:wrap;gap:8px">'+
+      (rows[0]||[]).map((h,i)=>'<label style="flex-direction:row;align-items:center;gap:5px;border:1px solid var(--line);border-radius:9px;padding:6px 10px"><input type="checkbox" value="'+i+'" checked>'+esc(h||("列"+(i+1)))+"</label>").join("")+
+      '</div><label>只保留包含此关键词的行（留空=全部）<input id="ctKey" placeholder="关键词"></label>'+
+      '<div class="row"><button class="hbtn primary" id="ctGo">生成新表</button></div></div>',
+      body=>{
+        body.querySelector("#ctGo").onclick=async()=>{
+          const keep=[...body.querySelectorAll("#ctCols input:checked")].map(c=>+c.value);
+          if(!keep.length){toast("至少勾一列");return;}
+          const key=body.querySelector("#ctKey").value.trim();
+          let out=rows.map(r=>keep.map(i=>r[i]??""));
+          if(key)out=[out[0],...out.slice(1).filter(r=>r.join(" ").includes(key))];
+          $("#toolModal").classList.remove("show");
+          await openCsvDoc(baseOf(t.d.name)+"-筛选.csv",out);
+          toast("新表已生成，"+(out.length-1)+" 行 × "+keep.length+" 列 ✓");
+        };
+      });
+  },
+  batchReplace:()=>{
+    const textDocs=docs.filter(d=>d.text);
+    if(!textDocs.length){toast("先打开文本类文件",3400);return;}
+    showTool("🔁 批量查找替换",
+      "<p>对已打开的 <b>"+textDocs.length+"</b> 个文本文件同时替换。</p>"+
+      '<div class="toolform"><label>查找<input id="brFind"></label>'+
+      '<label>替换为<input id="brRep"></label>'+
+      '<div class="row"><button class="hbtn primary" id="brGo">全部替换</button></div>'+
+      '<div id="brLog" style="font-size:13px;line-height:1.9"></div></div>',
+      body=>{
+        body.querySelector("#brGo").onclick=async()=>{
+          const f=body.querySelector("#brFind").value;
+          if(!f){toast("先输入查找内容");return;}
+          const rep=body.querySelector("#brRep").value;
+          let total=0,log="";
+          for(const d of textDocs){
+            const n=d.text.split(f).length-1;
+            if(n){d.text=d.text.split(f).join(rep);markDirty(d);total+=n;}
+            log+=esc(d.name)+"："+n+" 处<br>";
+          }
+          body.querySelector("#brLog").innerHTML=log+"✅ 共替换 "+total+" 处，记得逐个 Ctrl+S 保存。";
+          await renderDoc(true);
+        };
+      });
+  },
+  outlineTool:async()=>{
+    const d=active();
+    if(!d){toast("先打开一个文档",3400);return;}
+    toggleMenu(false);
+    let heads=[];
+    if(d.kind==="markdown"){
+      heads=d.text.split("\n").map(l=>/^(#{1,6})\s+(.+)/.exec(l)).filter(Boolean)
+        .map(m=>({level:m[1].length,text:m[2].trim()}));
+    }else{
+      const html=await docHtml(d).catch(()=>"");
+      const div=document.createElement("div");div.innerHTML=html;
+      heads=[...div.querySelectorAll("h1,h2,h3,h4")].map(h=>({level:+h.tagName[1],text:h.textContent.trim()})).filter(h=>h.text);
+    }
+    if(!heads.length){toast("这个文件里没识别出标题层级",4200);return;}
+    const md="# "+baseOf(d.name)+" · 目录大纲\n\n"+
+      heads.map(h=>"  ".repeat(h.level-1)+"- "+h.text).join("\n")+"\n";
+    await openOne(new File([md],baseOf(d.name)+"-大纲.md",{type:"text/markdown"}),null);
+    toast("已提取 "+heads.length+" 个标题 ✓");
+  },
+  readAloud:async()=>{
+    const d=active();
+    if(!d){toast("先打开一个文件",3400);return;}
+    toggleMenu(false);
+    if(speechSynthesis.speaking){speechSynthesis.cancel();toast("已停止朗读");return;}
+    let text="";
+    if(d.text)text=d.text;
+    else if(d.kind==="pdf")text=await extractPdfText(d).catch(()=>"");
+    else text=htmlToText(await docHtml(d).catch(()=>""));
+    text=text.replace(/[#>*`\-]{2,}/g," ").slice(0,6000);
+    if(!text.trim()){toast("这个文件没有可朗读的文字",4000);return;}
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang="zh-CN";u.rate=1.05;
+    speechSynthesis.speak(u);
+    toast("开始朗读，再点一次工具停止（最多读前 6000 字）",4200);
+  },
+  subtitleTool:()=>{
+    const d=active();
+    if(!d||!d.text||!["srt","vtt","ass"].includes(d.ext)){
+      toast("先打开一个字幕文件（.srt / .vtt / .ass）",3800);return;
+    }
+    showTool("🎬 字幕处理 — "+d.name,
+      '<div class="toolform"><label>时间轴平移（秒，正数延后、负数提前）<input id="sbShift" type="number" step="0.1" value="0"></label>'+
+      '<div class="row"><button class="hbtn primary" id="sbGo">平移并下载字幕</button>'+
+      '<button class="hbtn" id="sbTxt">提取纯台词文本</button></div></div>',
+      body=>{
+        const shiftTime=(h,m,s,ms,delta)=>{
+          let t=(+h)*3600+(+m)*60+(+s)+(+ms)/1000+delta;
+          t=Math.max(0,t);
+          const H=String(Math.floor(t/3600)).padStart(2,"0"),
+                M=String(Math.floor(t%3600/60)).padStart(2,"0"),
+                S=String(Math.floor(t%60)).padStart(2,"0"),
+                MS=String(Math.round(t%1*1000)).padStart(3,"0");
+          return H+":"+M+":"+S+","+(d.ext==="vtt"?MS:MS);
+        };
+        body.querySelector("#sbGo").onclick=()=>{
+          const delta=+body.querySelector("#sbShift").value||0;
+          const out=d.text.replace(/(\d{2}):(\d{2}):(\d{2})[,.](\d{3})/g,
+            (m,h,mi,s,ms)=>shiftTime(h,mi,s,ms,delta).replace(",",d.ext==="vtt"?".":","));
+          downloadBlob(new Blob(["\ufeff"+out],{type:"text/plain;charset=utf-8"}),baseOf(d.name)+"-平移."+d.ext);
+          toast("字幕已平移 "+delta+" 秒 ✓");
+        };
+        body.querySelector("#sbTxt").onclick=async()=>{
+          const lines=d.text.split("\n")
+            .filter(l=>l.trim()&&!/^\d+$/.test(l.trim())&&!l.includes("-->")&&!/^(WEBVTT|Dialogue:|Format:|\[)/.test(l.trim()))
+            .map(l=>l.replace(/<[^>]+>/g,"").replace(/\{[^}]*\}/g,"").trim());
+          await openOne(new File([lines.join("\n")],baseOf(d.name)+"-台词.txt",{type:"text/plain"}),null);
+          $("#toolModal").classList.remove("show");
+          toast("已提取 "+lines.length+" 行台词 ✓");
+        };
+      });
+  },
+  duplicateFinder:async()=>{
+    if(!needDocs(2))return;
+    toggleMenu(false);status("正在比对 "+docs.length+" 个文件的内容指纹…");
+    const groups=new Map();
+    for(const d of docs){
+      let key=d.size+"";
+      try{
+        const digest=await crypto.subtle.digest("SHA-256",d.buf);
+        key=[...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,"0")).join("");
+      }catch(e){}
+      if(!groups.has(key))groups.set(key,[]);
+      groups.get(key).push(d);
+    }
+    const dupes=[...groups.values()].filter(g=>g.length>1);
+    showTool("👥 重复文件查找",
+      dupes.length
+        ?"<p>发现 <b>"+dupes.length+"</b> 组内容完全相同的文件：</p>"+
+          dupes.map((g,i)=>"<p><b>第 "+(i+1)+" 组</b>（"+fmtSize(g[0].size)+"）<br>"+g.map(d=>"· "+esc(d.name)).join("<br>")+"</p>").join("")
+        :"<p>✅ 已打开的 "+docs.length+" 个文件内容各不相同，没有重复。</p>");
+  },
+  splitFile:()=>{
+    const d=active();
+    showTool("🧱 大文件切块 / 合并",
+      '<div class="toolform">'+
+      (d?"<p>当前文件：<b>"+esc(d.name)+"</b>（"+fmtSize(d.size)+"）</p>":"<p>先打开要切块的文件。</p>")+
+      '<label>每块大小（MB）<input id="sfSize" type="number" value="10" min="1"></label>'+
+      '<div class="row"><button class="hbtn primary" id="sfGo" '+(d?"":"disabled")+'>切块并打包下载</button></div>'+
+      "<hr style='border:none;border-top:1px solid var(--line)'>"+
+      "<p style='font-size:13px;color:var(--muted)'>合并：把切出来的 .part001、.part002… 全部打开后点下面按钮，按顺序拼回原文件。</p>"+
+      '<div class="row"><button class="hbtn" id="sfMerge">合并已打开的分块</button></div></div>',
+      body=>{
+        const go=body.querySelector("#sfGo");
+        if(go)go.onclick=async()=>{
+          const chunk=(+body.querySelector("#sfSize").value||10)*1048576;
+          const zip=new JSZip();let i=0;
+          for(let off=0;off<d.buf.byteLength;off+=chunk){
+            i++;
+            zip.file(d.name+".part"+String(i).padStart(3,"0"),d.buf.slice(off,off+chunk));
+          }
+          downloadBlob(await zip.generateAsync({type:"blob"}),baseOf(d.name)+"-分块.zip");
+          toast("已切成 "+i+" 块 ✓");
+        };
+        body.querySelector("#sfMerge").onclick=()=>{
+          const parts=docs.filter(x=>/\.part\d+$/.test(x.name))
+            .sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+          if(parts.length<2){toast("先把所有 .part 分块文件打开",4000);return;}
+          const total=parts.reduce((a,p)=>a+p.buf.byteLength,0);
+          const merged=new Uint8Array(total);let off=0;
+          parts.forEach(p=>{merged.set(new Uint8Array(p.buf),off);off+=p.buf.byteLength;});
+          downloadBlob(new Blob([merged]),parts[0].name.replace(/\.part\d+$/,""));
+          toast(parts.length+" 个分块已合并 ✓");
+        };
+      });
+  }
+});
+
+
+/* ===== 链接下视频 + 娱乐 ===== */
+function detectPlatform(url){
+  const map=[
+    [/bilibili\.com|b23\.tv/,"哔哩哔哩 Bilibili"],[/youtube\.com|youtu\.be/,"YouTube"],
+    [/douyin\.com|iesdouyin/,"抖音"],[/tiktok\.com/,"TikTok"],
+    [/xiaohongshu\.com|xhslink/,"小红书"],[/weibo\.(com|cn)/,"微博"],
+    [/twitter\.com|x\.com/,"X / Twitter"],[/instagram\.com/,"Instagram"],
+    [/kuaishou\.com/,"快手"],[/acfun\.cn/,"AcFun"],[/iqiyi\.com/,"爱奇艺"],
+    [/youku\.com/,"优酷"],[/v\.qq\.com/,"腾讯视频"],[/zhihu\.com/,"知乎"],
+    [/vimeo\.com/,"Vimeo"],[/twitch\.tv/,"Twitch"],
+    [/\.(mp4|webm|mkv|mov)(\?|$)/i,"直链视频文件"],[/\.m3u8(\?|$)/i,"m3u8 流媒体"],
+    [/\.(mp3|m4a|wav|flac)(\?|$)/i,"直链音频文件"]
+  ];
+  for(const[re,name]of map)if(re.test(url))return name;
+  return /^https?:\/\//.test(url)?"网页链接":"";
+}
+Object.assign(TOOLS,{
+  videoLink:()=>{
+    showTool("🔗 链接下视频",
+      '<div class="toolform"><label>粘贴视频链接<input id="vlUrl" placeholder="B站 / 抖音 / YouTube / 小红书 / mp4 / m3u8 直链…"></label>'+
+      '<div id="vlInfo" style="font-size:14px;line-height:1.8"></div>'+
+      '<div class="row"><button class="hbtn primary" id="vlGo">识别并下载</button>'+
+      '<button class="hbtn" id="vlCopy">复制链接</button></div>'+
+      '<div id="vlLog" style="font-size:13px;line-height:1.9"></div>'+
+      "<p style='font-size:12.5px;color:var(--muted)'>直链（mp4/m3u8）这里就能下。B站、抖音、YouTube 这类平台页，浏览器会拦截网页直接抓取——用配套的视频下载器桌面版粘贴就能下，或者把链接发给千咲，她下好发你。</p></div>",
+      body=>{
+        const input=body.querySelector("#vlUrl"),info=body.querySelector("#vlInfo"),log=body.querySelector("#vlLog");
+        input.addEventListener("input",()=>{
+          const p=detectPlatform(input.value.trim());
+          info.innerHTML=p?"识别为：<b style='color:var(--accent2)'>"+esc(p)+"</b>":"";
+        });
+        body.querySelector("#vlCopy").onclick=async()=>{
+          try{await navigator.clipboard.writeText(input.value.trim());toast("链接已复制，发给千咲就能帮你下");}catch(e){toast("复制失败，手动选中复制吧");}
+        };
+        body.querySelector("#vlGo").onclick=async()=>{
+          const url=input.value.trim();
+          if(!/^https?:\/\//.test(url)){toast("先粘贴完整的链接（http 开头）");return;}
+          const platform=detectPlatform(url);
+          const isDirect=/\.(mp4|webm|mkv|mov|mp3|m4a|wav|flac)(\?|$)/i.test(url);
+          const isM3u8=/\.m3u8(\?|$)/i.test(url);
+          if(!isDirect&&!isM3u8){
+            log.innerHTML="这是 <b>"+esc(platform)+"</b> 的页面链接，浏览器不让网页直接抓平台视频。<br>"+
+              "👉 用视频下载器桌面版粘贴这个链接就能下（可选清晰度）；<br>"+
+              "👉 或者点「复制链接」发给千咲，她下好直接发你文件。";
+            return;
+          }
+          log.textContent="正在下载…";
+          try{
+            if(isM3u8){
+              let playlist=await (await fetch(url)).text();
+              if(playlist.includes("#EXT-X-STREAM-INF")){
+                const variant=playlist.split("\n").find(l=>l.trim()&&!l.startsWith("#"));
+                const vUrl=new URL(variant.trim(),url).href;
+                playlist=await (await fetch(vUrl)).text();
+                var segBase=vUrl;
+              }else var segBase=url;
+              const segs=playlist.split("\n").map(l=>l.trim()).filter(l=>l&&!l.startsWith("#"));
+              if(!segs.length)throw new Error("播放列表里没有分片");
+              const parts=[];
+              for(let i=0;i<segs.length;i++){
+                log.textContent="正在下载分片 "+(i+1)+" / "+segs.length+" …";
+                parts.push(await (await fetch(new URL(segs[i],segBase).href)).arrayBuffer());
+              }
+              downloadBlob(new Blob(parts,{type:"video/mp2t"}),"视频.ts");
+              log.innerHTML="✅ 下载完成（.ts 格式，万象台和大多数播放器都能播）。";
+            }else{
+              const resp=await fetch(url);
+              if(!resp.ok)throw new Error("服务器返回 "+resp.status);
+              const total=+resp.headers.get("content-length")||0;
+              const reader=resp.body.getReader();const chunks=[];let got=0;
+              while(true){
+                const{done,value}=await reader.read();
+                if(done)break;
+                chunks.push(value);got+=value.length;
+                log.textContent="正在下载… "+fmtSize(got)+(total?" / "+fmtSize(total)+"（"+Math.round(got/total*100)+"%）":"");
+              }
+              const name=decodeURIComponent(url.split("/").pop().split("?")[0])||"视频.mp4";
+              downloadBlob(new Blob(chunks),name);
+              log.innerHTML="✅ 下载完成："+esc(name);
+            }
+          }catch(e){
+            log.innerHTML="❌ 浏览器没下下来（"+esc(e.message)+"），多半是对方服务器不让网页跨站抓取。<br>用视频下载器桌面版粘贴链接就能下，或把链接发给千咲。";
+          }
+        };
+      });
+  },
+  game2048:()=>{
+    showTool("🎲 2048",
+      '<div style="text-align:center"><div style="font-size:15px;margin-bottom:10px">分数 <b id="gScore">0</b>　·　方向键 / 按钮移动，凑出 2048</div>'+
+      '<div id="gBoard" style="display:grid;grid-template-columns:repeat(4,72px);gap:8px;justify-content:center"></div>'+
+      '<div class="row" style="justify-content:center;margin-top:14px;display:flex;gap:8px">'+
+      '<button class="hbtn" data-dir="left">←</button><button class="hbtn" data-dir="up">↑</button>'+
+      '<button class="hbtn" data-dir="down">↓</button><button class="hbtn" data-dir="right">→</button>'+
+      '<button class="hbtn primary" id="gRestart">重开</button></div></div>',
+      body=>{
+        let board,score;
+        const colors={0:"#efe9dd",2:"#f6e3d3",4:"#f2d5b8",8:"#e8a56b",16:"#e08a4c",32:"#d96c3d",64:"#c94f2e",128:"#d9b23d",256:"#cfa52e",512:"#c4981f",1024:"#b3541e",2048:"#1f6f5b"};
+        const draw=()=>{
+          body.querySelector("#gScore").textContent=score;
+          body.querySelector("#gBoard").innerHTML=board.flat().map(v=>
+            '<div style="height:72px;border-radius:12px;display:grid;place-items:center;font-size:'+(v>=1000?22:28)+'px;font-weight:800;background:'+(colors[v]||"#1f6f5b")+';color:'+(v<=4?"#7a7264":"#fff")+'">'+(v||"")+"</div>").join("");
+        };
+        const spawn=()=>{
+          const empty=[];
+          board.forEach((r,i)=>r.forEach((v,j)=>{if(!v)empty.push([i,j]);}));
+          if(!empty.length)return false;
+          const[i,j]=empty[Math.floor(Math.random()*empty.length)];
+          board[i][j]=Math.random()<0.9?2:4;return true;
+        };
+        const slide=row=>{
+          let a=row.filter(v=>v);
+          for(let i=0;i<a.length-1;i++)if(a[i]===a[i+1]){a[i]*=2;score+=a[i];a.splice(i+1,1);}
+          while(a.length<4)a.push(0);
+          return a;
+        };
+        const move=dir=>{
+          const before=JSON.stringify(board);
+          if(dir==="left")board=board.map(slide);
+          if(dir==="right")board=board.map(r=>slide([...r].reverse()).reverse());
+          if(dir==="up"||dir==="down"){
+            for(let j=0;j<4;j++){
+              let col=board.map(r=>r[j]);
+              if(dir==="down")col=slide(col.reverse()).reverse();else col=slide(col);
+              col.forEach((v,i)=>board[i][j]=v);
+            }
+          }
+          if(JSON.stringify(board)!==before){spawn();draw();
+            if(board.flat().includes(2048))toast("🎉 2048！哥哥厉害",4000);
+            else if(!board.flat().includes(0))toast("棋盘满了，重开一局吧",3500);
+          }
+        };
+        const start=()=>{board=Array.from({length:4},()=>[0,0,0,0]);score=0;spawn();spawn();draw();};
+        body.querySelectorAll("[data-dir]").forEach(b=>b.onclick=()=>move(b.dataset.dir));
+        body.querySelector("#gRestart").onclick=start;
+        const keyHandler=e=>{
+          if(!$("#toolModal").classList.contains("show")){document.removeEventListener("keydown",keyHandler);return;}
+          const map={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"};
+          if(map[e.key]){e.preventDefault();move(map[e.key]);}
+        };
+        document.addEventListener("keydown",keyHandler);
+        start();
+      });
+  },
+  gameSnake:()=>{
+    showTool("🐍 贪吃蛇",
+      '<div style="text-align:center"><div style="font-size:15px;margin-bottom:10px">分数 <b id="sScore">0</b>　·　方向键 / WASD / 按钮</div>'+
+      '<canvas id="sCanvas" width="400" height="400" style="max-width:100%;border-radius:14px;background:#211e1a"></canvas>'+
+      '<div style="display:flex;gap:8px;justify-content:center;margin-top:14px">'+
+      '<button class="hbtn" data-sdir="-1,0">←</button><button class="hbtn" data-sdir="0,-1">↑</button>'+
+      '<button class="hbtn" data-sdir="0,1">↓</button><button class="hbtn" data-sdir="1,0">→</button>'+
+      '<button class="hbtn primary" id="sRestart">重开</button></div></div>',
+      body=>{
+        const canvas=body.querySelector("#sCanvas"),ctx=canvas.getContext("2d");
+        const N=20,cell=20;
+        let snake,dir,nextDir,food,score,timer=null,alive;
+        const placeFood=()=>{
+          do{food=[Math.floor(Math.random()*N),Math.floor(Math.random()*N)];}
+          while(snake.some(s=>s[0]===food[0]&&s[1]===food[1]));
+        };
+        const draw=()=>{
+          ctx.fillStyle="#211e1a";ctx.fillRect(0,0,400,400);
+          ctx.fillStyle="#c94f2e";
+          ctx.beginPath();ctx.arc(food[0]*cell+10,food[1]*cell+10,8,0,7);ctx.fill();
+          snake.forEach((s,i)=>{
+            ctx.fillStyle=i===0?"#4cc2a4":"#1f6f5b";
+            ctx.fillRect(s[0]*cell+1,s[1]*cell+1,cell-2,cell-2);
+          });
+          body.querySelector("#sScore").textContent=score;
+        };
+        const step=()=>{
+          if(!$("#toolModal").classList.contains("show")){clearInterval(timer);return;}
+          dir=nextDir;
+          const head=[snake[0][0]+dir[0],snake[0][1]+dir[1]];
+          if(head[0]<0||head[1]<0||head[0]>=N||head[1]>=N||snake.some(s=>s[0]===head[0]&&s[1]===head[1])){
+            alive=false;clearInterval(timer);
+            toast("🐍 撞了！得分 "+score+"，点重开再来",3800);return;
+          }
+          snake.unshift(head);
+          if(head[0]===food[0]&&head[1]===food[1]){score+=10;placeFood();}
+          else snake.pop();
+          draw();
+        };
+        const start=()=>{
+          snake=[[10,10],[9,10],[8,10]];dir=[1,0];nextDir=[1,0];score=0;alive=true;
+          placeFood();draw();
+          clearInterval(timer);timer=setInterval(step,140);
+        };
+        const setDir=(x,y)=>{if(dir[0]!==-x||dir[1]!==-y)nextDir=[x,y];};
+        body.querySelectorAll("[data-sdir]").forEach(b=>b.onclick=()=>{
+          const[x,y]=b.dataset.sdir.split(",").map(Number);setDir(x,y);
+        });
+        body.querySelector("#sRestart").onclick=start;
+        const keyHandler=e=>{
+          if(!$("#toolModal").classList.contains("show")){document.removeEventListener("keydown",keyHandler);clearInterval(timer);return;}
+          const map={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],
+                     a:[-1,0],d:[1,0],w:[0,-1],s:[0,1]};
+          const d=map[e.key]||map[e.key.toLowerCase()];
+          if(d){e.preventDefault();setDir(d[0],d[1]);}
+        };
+        document.addEventListener("keydown",keyHandler);
+        start();
+      });
+  },
+  wallpaper:()=>{
+    showTool("🌌 随机壁纸生成",
+      '<div class="toolform"><label>壁纸上的字（可空）<input id="wpText" placeholder="比如：哥哥"></label>'+
+      '<div id="wpOut" style="text-align:center"></div>'+
+      '<div class="row"><button class="hbtn primary" id="wpGen">换一张</button>'+
+      '<button class="hbtn" id="wpDl" disabled>下载壁纸（1920×1080）</button></div></div>',
+      body=>{
+        let canvas=null;
+        const palettes=[
+          ["#1a1a2e","#16213e","#e94560"],["#0f2027","#203a43","#2c5364"],
+          ["#3a1c71","#d76d77","#ffaf7b"],["#134e5e","#71b280","#f6e3d3"],
+          ["#232526","#414345","#e08a4c"],["#5b2a86","#9b5de5","#f15bb5"],
+          ["#0b486b","#3b8686","#79bd9a"],["#402a1e","#b3541e","#f2d5b8"]
+        ];
+        const gen=()=>{
+          const pal=palettes[Math.floor(Math.random()*palettes.length)];
+          canvas=document.createElement("canvas");canvas.width=1920;canvas.height=1080;
+          const ctx=canvas.getContext("2d");
+          const grad=ctx.createLinearGradient(0,0,1920,1080);
+          grad.addColorStop(0,pal[0]);grad.addColorStop(1,pal[1]);
+          ctx.fillStyle=grad;ctx.fillRect(0,0,1920,1080);
+          for(let i=0;i<26;i++){
+            ctx.beginPath();
+            const x=Math.random()*1920,y=Math.random()*1080,r=40+Math.random()*340;
+            const rg=ctx.createRadialGradient(x,y,0,x,y,r);
+            rg.addColorStop(0,pal[2]+Math.floor(28+Math.random()*50).toString(16).padStart(2,"0"));
+            rg.addColorStop(1,pal[2]+"00");
+            ctx.fillStyle=rg;ctx.arc(x,y,r,0,7);ctx.fill();
+          }
+          for(let i=0;i<220;i++){
+            ctx.fillStyle="rgba(255,255,255,"+(Math.random()*0.75)+")";
+            ctx.beginPath();ctx.arc(Math.random()*1920,Math.random()*1080,Math.random()*2.2,0,7);ctx.fill();
+          }
+          const text=body.querySelector("#wpText").value.trim();
+          if(text){
+            ctx.font="bold 120px 'Microsoft YaHei',sans-serif";
+            ctx.textAlign="center";
+            ctx.shadowColor="rgba(0,0,0,.45)";ctx.shadowBlur=26;
+            ctx.fillStyle="rgba(255,253,248,.95)";
+            ctx.fillText(text,960,570);
+          }
+          const out=body.querySelector("#wpOut");out.innerHTML="";
+          canvas.style.maxWidth="100%";canvas.style.borderRadius="12px";
+          out.appendChild(canvas);
+          body.querySelector("#wpDl").disabled=false;
+        };
+        body.querySelector("#wpGen").onclick=gen;
+        body.querySelector("#wpDl").onclick=()=>{
+          if(canvas)canvas.toBlob(b=>downloadBlob(b,"壁纸.jpg"),"image/jpeg",0.92);
+        };
+        gen();
+      });
+  }
+});
+
+
+/* ===== 万能解包 + AllUnpack（哥哥作品） ===== */
+function downloadAllUnpack(){
+  try{
+    const bin=atob(window.__ALLUNPACK_B64);
+    const bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    downloadBlob(new Blob([bytes],{type:"application/octet-stream"}),"AllUnpack.exe");
+    toast("AllUnpack.exe 已下载，双击就能用（哥哥亲手做的 👑）",4200);
+  }catch(e){toast("下载失败："+e.message,4500);}
+}
+function parseTar(buf){
+  const u8=new Uint8Array(buf),entries=[];
+  const dec=new TextDecoder("utf-8");
+  const readStr=(off,len)=>dec.decode(u8.slice(off,off+len)).replace(/\0.*$/,"").trim();
+  const readNum=(off,len)=>{
+    const s=readStr(off,len);
+    return s?parseInt(s,8)||0:0;
+  };
+  let off=0,longName=null,paxPath=null;
+  while(off+512<=u8.length){
+    if(u8.slice(off,off+512).every(b=>b===0))break;
+    let name=readStr(off,100);
+    const prefix=readStr(off+345,155);
+    if(prefix)name=prefix+"/"+name;
+    const size=readNum(off+124,12);
+    const type=String.fromCharCode(u8[off+156]||48);
+    const dataStart=off+512;
+    const data=buf.slice(dataStart,dataStart+size);
+    if(type==="L"){longName=dec.decode(new Uint8Array(data)).replace(/\0.*$/,"");}
+    else if(type==="x"||type==="g"){
+      const txt=dec.decode(new Uint8Array(data));
+      const m=/path=([^\n]+)/.exec(txt);
+      if(m)paxPath=m[1];
+    }else{
+      const finalName=paxPath||longName||name;
+      entries.push({name:finalName,size,dir:type==="5"||finalName.endsWith("/"),data});
+      longName=null;paxPath=null;
+    }
+    off=dataStart+Math.ceil(size/512)*512;
+  }
+  return entries;
+}
+async function decompressBuf(buf,format){
+  const stream=new Blob([buf]).stream().pipeThrough(new DecompressionStream(format));
+  return await new Response(stream).arrayBuffer();
+}
+async function archiveEntries(d){
+  if(d.extra.entries)return d.extra.entries;
+  const fmt=(d.extra.fmt||"").toUpperCase();
+  let entries=null;
+  if(fmt==="TAR"||d.ext==="tar"){
+    entries=parseTar(d.buf);
+  }else if(fmt==="GZIP"||["gz","tgz"].includes(d.ext)){
+    const inner=await decompressBuf(d.buf,"gzip");
+    const isTar=inner.byteLength>262&&String.fromCharCode(...new Uint8Array(inner.slice(257,262)))=="ustar";
+    if(isTar||["tgz"].includes(d.ext)||/\.tar\.gz$/i.test(d.name))entries=parseTar(inner);
+    else entries=[{name:baseOf(d.name)||"解压文件",size:inner.byteLength,dir:false,data:inner}];
+  }else if(fmt==="ZSTANDARD"||["zst","tzst"].includes(d.ext)){
+    try{
+      const inner=await decompressBuf(d.buf,"zstd");
+      const isTar=inner.byteLength>262&&String.fromCharCode(...new Uint8Array(inner.slice(257,262)))=="ustar";
+      entries=isTar?parseTar(inner):[{name:baseOf(d.name),size:inner.byteLength,dir:false,data:inner}];
+    }catch(e){entries=null;}
+  }
+  d.extra.entries=entries;
+  return entries;
+}
+async function renderArchive(d){
+  viewer.innerHTML="";
+  const wrap=document.createElement("div");wrap.className="ziplist";
+  const fmt=d.extra.fmt||d.ext.toUpperCase();
+  let entries=null,err="";
+  try{entries=await archiveEntries(d);}catch(e){err=e.message;}
+  const head=document.createElement("div");head.className="banner";head.style.margin="0 0 14px";
+  if(entries){
+    head.innerHTML="📦 <b>"+esc(fmt)+"</b> 压缩包，共 <b>"+entries.filter(e=>!e.dir).length+"</b> 个文件。点「打开」直接看，点「全部解包」打包成 zip 下载。";
+    const allBtn=document.createElement("button");allBtn.textContent="⬇ 全部解包（zip）";
+    allBtn.onclick=async()=>{
+      const out=await buildExport(d,"zip");
+      downloadBlob(out.blob,out.name);toast("已解包打包 ✓");
+    };
+    head.appendChild(allBtn);
+  }else{
+    head.innerHTML="📦 这是 <b>"+esc(fmt)+"</b> 压缩包。浏览器解不了这种格式（需要专用引擎），用哥哥亲手做的 <b>AllUnpack 桌面版</b>：支持 ZIP/RAR/7Z/TAR/GZ/BZ2/XZ/ZST/CAB/ISO/WIM，还能试常见密码、右键菜单一键解压。";
+    const dlBtn=document.createElement("button");dlBtn.textContent="👑 下载 AllUnpack.exe";
+    dlBtn.onclick=downloadAllUnpack;
+    head.appendChild(dlBtn);
+  }
+  wrap.appendChild(head);
+  if(entries){
+    for(const e of entries){
+      const row=document.createElement("div");row.className="zipitem";
+      row.innerHTML='<span style="font-size:18px">'+(e.dir?"📁":(ICONS[guessKind(e.name)]||"📄"))+'</span><span class="zn">'+esc(e.name)+'</span><span class="zs">'+(e.dir?"":fmtSize(e.size))+"</span>";
+      if(!e.dir){
+        const open=document.createElement("button");open.className="tbtn";open.textContent="打开";
+        open.onclick=async()=>{
+          await openOne(new File([e.data],e.name.split("/").pop()),null,e.name.split("/").pop());
+        };
+        const dl=document.createElement("button");dl.className="tbtn";dl.textContent="下载";
+        dl.onclick=()=>downloadBlob(new Blob([e.data]),e.name.split("/").pop());
+        row.append(open,dl);
+      }
+      wrap.appendChild(row);
+    }
+  }else{
+    const info=document.createElement("div");info.className="banner";
+    info.innerHTML="文件大小 "+fmtSize(d.size)+(err?" · 浏览器尝试解包失败："+esc(err):"")+"。下载 AllUnpack 后，把这个文件拖到它窗口里或右键「用 AllUnpack 解压」即可。";
+    wrap.appendChild(info);
+  }
+  viewer.appendChild(wrap);
+}
+Object.assign(TOOLS,{
+  unpackTool:()=>{
+    showTool("📦 万能解包",
+      "<p>把压缩包拖进万象台窗口，或者点下面选文件：</p>"+
+      "<table><tr><th>格式</th><th>万象台里</th></tr>"+
+      "<tr><td>ZIP / JAR / APK / EPUB 等</td><td>✅ 直接看、打开里面的文件、增删重打包</td></tr>"+
+      "<tr><td>TAR / GZ / TGZ / ZST</td><td>✅ 直接解包，逐个打开或全部导出</td></tr>"+
+      "<tr><td>RAR / 7Z / BZ2 / XZ / CAB / ISO / WIM</td><td>👑 用哥哥的 AllUnpack 桌面版（下方下载）</td></tr></table>"+
+      '<div class="toolform"><div class="row">'+
+      '<button class="hbtn primary" id="upPick">选压缩包打开</button>'+
+      '<button class="hbtn" id="upDl">👑 下载 AllUnpack.exe</button></div></div>',
+      body=>{
+        body.querySelector("#upPick").onclick=()=>{$("#toolModal").classList.remove("show");pickFiles();};
+        body.querySelector("#upDl").onclick=downloadAllUnpack;
+      });
+  },
+  allUnpack:()=>{
+    showTool("👑 AllUnpack 桌面版（哥哥作品）",
+      "<p><b>AllUnpack 1.0.0</b>，哥哥亲手做的万能解包软件，只有 128KB，免安装双击就用。</p>"+
+      "<table>"+
+      "<tr><th style='width:110px'>支持格式</th><td>ZIP / RAR / 7Z / TAR / GZ / BZ2 / XZ / ZST / CAB / ISO / WIM / LZMA / ARJ / LZH / DEB / RPM 等</td></tr>"+
+      "<tr><th>本事</th><td>批量队列解压、加密包输密码、自动试常见弱密码、伪 ZIP 修复、冲突处理（改名/覆盖）、右键菜单一键解压、解压后自动打开/删除原包</td></tr>"+
+      "<tr><th>引擎</th><td>内置 ZIP/TAR/GZ 解压，RAR/7Z 等调用本机 7-Zip（没装会提示）</td></tr>"+
+      "</table>"+
+      '<div class="toolform"><div class="row"><button class="hbtn primary" id="auDl">⬇ 下载 AllUnpack.exe</button></div>'+
+      "<p style='font-size:12.5px;color:var(--muted)'>已经内嵌在万象台里了，万象台拷到哪，它跟到哪。下载后双击运行，第一次 Windows 可能弹 SmartScreen，点「更多信息 → 仍要运行」。</p></div>",
+      body=>{body.querySelector("#auDl").onclick=downloadAllUnpack;});
+  }
+});
+
+
+
+/* ===== 小说工坊（我们自己的版本，灵感来自 Mythpen 的资料管理思路，全部重写） ===== */
+const NV_KEY="wanxiang_novel_v1", NV_API="wanxiang_novel_api";
+let NV=null, nvTab="chars", nvFocus=false;
+function nvLoad(){ try{ NV=JSON.parse(localStorage.getItem(NV_KEY))||null; }catch(e){ NV=null; }
+  if(!NV||!Array.isArray(NV.books)) NV={books:[],cur:null,curCh:null};
+  if(!NV.books.length){ const b=nvNewBook("我的第一本书"); NV.books.push(b); NV.cur=b.id; NV.curCh=b.chapters[0].id; }
+  return NV; }
+function nvId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function nvNewBook(title){ return {id:nvId(),title:title||"未命名",genre:"",style:"",outline:"",
+  chapters:[{id:nvId(),title:"第一章",content:"",goal:3000}],chars:[],world:[],threads:[],timeline:[],beats:[]}; }
+function nvBook(){ return NV.books.find(b=>b.id===NV.cur)||NV.books[0]; }
+function nvCh(){ const b=nvBook(); return b.chapters.find(c=>c.id===NV.curCh)||b.chapters[0]; }
+function nvSave(){ try{ localStorage.setItem(NV_KEY,JSON.stringify(NV)); }catch(e){ toast("本机存储满了，先导出备份再继续",4000); } }
+function nvWords(s){ return (s||"").replace(/\s/g,"").length; }
+function nvBookWords(b){ return b.chapters.reduce((a,c)=>a+nvWords(c.content),0); }
+
+function openNovel(){ nvLoad(); let el=$("#novelStudio");
+  if(!el){ el=document.createElement("div"); el.id="novelStudio"; document.body.appendChild(el); }
+  el.classList.add("show"); renderNovel(); }
+function closeNovel(){ nvSave(); $("#novelStudio").classList.remove("show"); }
+
+function renderNovel(){
+  const b=nvBook(), ch=nvCh(); if(!ch) return; NV.cur=b.id; NV.curCh=ch.id;
+  const w=nvWords(ch.content), goal=ch.goal||3000, pct=Math.min(100,Math.round(w/goal*100));
+  const books=NV.books.map(x=>`<button class="nv-item ${x.id===b.id?"on":""}" data-nvbook="${x.id}">📖 ${esc(x.title)}<small>${nvBookWords(x)}字</small></button>`).join("");
+  const chs=b.chapters.map((c,i)=>`<button class="nv-item ${c.id===ch.id?"on":""}" data-nvch="${c.id}">${i+1}. ${esc(c.title||"未命名")}<small>${nvWords(c.content)}字</small></button>`).join("");
+  $("#novelStudio").innerHTML=`
+  <div class="nv-head"><b>🖋️ 小说工坊</b><span style="color:var(--muted);font-size:13px">哥哥与千咲的版本 · 数据只存本机，记得导出备份</span>
+    <span style="flex:1"></span>
+    <button class="hbtn" id="nvImportTxt">导入小说 txt/md</button>
+    <button class="hbtn" id="nvExport">导出全书</button>
+    <button class="hbtn" id="nvBackup">备份/恢复</button>
+    <button class="hbtn" id="nvFocusBtn">${nvFocus?"退出专注":"专注模式"}</button>
+    <button class="hbtn primary" id="nvClose">回到万象台</button></div>
+  <div class="nv-body" style="${nvFocus?"grid-template-columns:1fr":""}">
+    ${nvFocus?"":`<div class="nv-col">
+      <h4 style="margin-top:0">书架</h4>${books}
+      <div style="display:flex;gap:6px"><button class="hbtn" id="nvNewBook" style="flex:1">＋ 新书</button>
+      <button class="hbtn" id="nvDelBook">删书</button></div>
+      <h4>本书设置</h4>
+      <div class="nv-form">
+        <input id="nvTitle" value="${esc(b.title)}" placeholder="书名">
+        <input id="nvGenre" value="${esc(b.genre)}" placeholder="题材，如：都市异能 / 玄幻升级">
+        <textarea id="nvStyle" placeholder="文风要求，如：短句、对话推进、少形容词、不写AI套话">${esc(b.style)}</textarea>
+        <textarea id="nvOutline" placeholder="全书大纲 / 主线" style="min-height:90px">${esc(b.outline)}</textarea>
+      </div>
+      <h4>章节（共 ${b.chapters.length} 章 · ${nvBookWords(b)} 字）</h4>${chs}
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="hbtn" id="nvNewCh">＋ 新章</button>
+        <button class="hbtn" id="nvUpCh">上移</button><button class="hbtn" id="nvDownCh">下移</button>
+        <button class="hbtn" id="nvDelCh">删章</button></div>
+    </div>`}
+    <div class="nv-ed">
+      <input class="title" id="nvChTitle" value="${esc(ch.title)}" placeholder="章节名">
+      <textarea id="nvChText" placeholder="在这里写。自动保存到本机。&#10;&#10;写不下去时，点右边「写作助手」生成续写包，发给千咲或任何 AI，拿回来粘贴即可。">${esc(ch.content)}</textarea>
+      <div class="nv-meta"><span>本章 <b id="nvW">${w}</b> 字</span>
+        <span>目标 <input id="nvGoal" type="number" value="${goal}" style="width:70px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);padding:3px 6px"> 字</span>
+        <div class="nv-bar"><i id="nvPct" style="width:${pct}%"></i></div><span id="nvPctT">${pct}%</span>
+        <span id="nvSaved" style="color:var(--accent)">已保存</span></div>
+    </div>
+    ${nvFocus?"":`<div class="nv-col" id="nvSide"></div>`}
+  </div>`;
+  // bindings
+  $("#nvClose").onclick=closeNovel;
+  $("#nvFocusBtn").onclick=()=>{ nvFocus=!nvFocus; renderNovel(); };
+  const ta=$("#nvChText"), ti=$("#nvChTitle");
+  ta.oninput=()=>{ ch.content=ta.value; const n=nvWords(ta.value);
+    $("#nvW").textContent=n; const p=Math.min(100,Math.round(n/(ch.goal||3000)*100));
+    $("#nvPct").style.width=p+"%"; $("#nvPctT").textContent=p+"%";
+    $("#nvSaved").textContent="保存中…"; clearTimeout(ta._h);
+    ta._h=setTimeout(()=>{ nvSave(); $("#nvSaved").textContent="已保存 "+new Date().toLocaleTimeString(); },500); };
+  ti.oninput=()=>{ ch.title=ti.value; nvSave(); };
+  $("#nvGoal").onchange=e=>{ ch.goal=+e.target.value||3000; nvSave(); renderNovel(); };
+  if(nvFocus) return;
+  $$("#novelStudio [data-nvbook]").forEach(x=>x.onclick=()=>{ nvSave(); NV.cur=x.dataset.nvbook; NV.curCh=nvBook().chapters[0]?.id; renderNovel(); });
+  $$("#novelStudio [data-nvch]").forEach(x=>x.onclick=()=>{ nvSave(); NV.curCh=x.dataset.nvch; renderNovel(); });
+  $("#nvTitle").oninput=e=>{ b.title=e.target.value; nvSave(); };
+  $("#nvGenre").oninput=e=>{ b.genre=e.target.value; nvSave(); };
+  $("#nvStyle").oninput=e=>{ b.style=e.target.value; nvSave(); };
+  $("#nvOutline").oninput=e=>{ b.outline=e.target.value; nvSave(); };
+  $("#nvNewBook").onclick=()=>{ const t=prompt("新书叫什么？","未命名新书"); if(t===null)return;
+    const nb=nvNewBook(t||"未命名新书"); NV.books.push(nb); NV.cur=nb.id; NV.curCh=nb.chapters[0].id; nvSave(); renderNovel(); };
+  $("#nvDelBook").onclick=()=>{ if(NV.books.length<=1) return toast("至少留一本");
+    if(!confirm("删除《"+b.title+"》？先导出备份更稳妥。"))return;
+    NV.books=NV.books.filter(x=>x.id!==b.id); NV.cur=NV.books[0].id; NV.curCh=NV.books[0].chapters[0]?.id; nvSave(); renderNovel(); };
+  $("#nvNewCh").onclick=()=>{ const n=b.chapters.length+1;
+    const c={id:nvId(),title:"第"+n+"章",content:"",goal:3000}; b.chapters.push(c); NV.curCh=c.id; nvSave(); renderNovel(); };
+  $("#nvDelCh").onclick=()=>{ if(b.chapters.length<=1) return toast("至少留一章");
+    if(!confirm("删除本章？"))return; b.chapters=b.chapters.filter(c=>c.id!==ch.id);
+    NV.curCh=b.chapters[0].id; nvSave(); renderNovel(); };
+  const move=d=>{ const i=b.chapters.findIndex(c=>c.id===ch.id), j=i+d;
+    if(j<0||j>=b.chapters.length)return; [b.chapters[i],b.chapters[j]]=[b.chapters[j],b.chapters[i]]; nvSave(); renderNovel(); };
+  $("#nvUpCh").onclick=()=>move(-1); $("#nvDownCh").onclick=()=>move(1);
+  $("#nvExport").onclick=()=>{
+    const txt="《"+b.title+"》\n\n"+b.chapters.map(c=>c.title+"\n\n"+c.content).join("\n\n\n");
+    downloadBlob(new Blob([txt],{type:"text/plain;charset=utf-8"}),b.title+".txt");
+    const md="# 《"+b.title+"》\n\n"+b.chapters.map(c=>"## "+c.title+"\n\n"+c.content).join("\n\n");
+    downloadBlob(new Blob([md],{type:"text/markdown;charset=utf-8"}),b.title+".md");
+    toast("已导出 txt + md 两份"); };
+  $("#nvBackup").onclick=()=>{
+    if(confirm("点「确定」导出全部书架备份（JSON）。\n点「取消」则选择备份文件恢复。")){
+      downloadBlob(new Blob([JSON.stringify(NV,null,1)],{type:"application/json"}),"小说工坊备份.json");
+    }else{ const inp=document.createElement("input"); inp.type="file"; inp.accept=".json";
+      inp.onchange=async()=>{ try{ const d=JSON.parse(await inp.files[0].text());
+        if(!Array.isArray(d.books)) throw new Error("格式不对"); NV=d; nvSave(); renderNovel(); toast("恢复完成");
+      }catch(e){ toast("恢复失败："+e.message,4000); } }; inp.click(); } };
+  $("#nvImportTxt").onclick=()=>{ const inp=document.createElement("input"); inp.type="file"; inp.accept=".txt,.md";
+    inp.onchange=async()=>{ const f=inp.files[0]; if(!f)return; let text=await f.text();
+      const parts=text.split(/\n(?=(?:第[0-9一二三四五六七八九十百千]+[章回卷]|Chapter\s+\d+|#{1,3}\s))/);
+      const nb=nvNewBook(f.name.replace(/\.(txt|md)$/i,"")); nb.chapters=[];
+      parts.forEach((p,i)=>{ p=p.trim(); if(!p)return; const nl=p.indexOf("\n");
+        const head=nl>0?p.slice(0,nl).trim():""; const body=nl>0?p.slice(nl+1).trim():"";
+        if(head.length<=40&&(body||i>0)) nb.chapters.push({id:nvId(),title:head.replace(/^#+\s*/,""),content:body,goal:3000});
+        else nb.chapters.push({id:nvId(),title:"第"+(nb.chapters.length+1)+"章",content:p,goal:3000}); });
+      if(!nb.chapters.length) nb.chapters=[{id:nvId(),title:"第一章",content:text,goal:3000}];
+      NV.books.push(nb); NV.cur=nb.id; NV.curCh=nb.chapters[0].id; nvSave(); renderNovel();
+      toast("已导入《"+nb.title+"》，自动分了 "+nb.chapters.length+" 章"); };
+    inp.click(); };
+  renderNvSide();
+}
+
+const NV_TABS=[["chars","人物"],["world","世界观"],["threads","伏笔"],["timeline","时间线"],["beats","爽点"],["assist","写作助手"],["check","一致性检查"]];
+function nvCard(title,body,del){ return `<div class="nv-card"><span class="ops"><button data-nvdel="${del}">✕</button></span><b>${esc(title)}</b><br>${body}</div>`; }
+function renderNvSide(){
+  const b=nvBook(), side=$("#nvSide"); if(!side) return;
+  let h=`<div class="nv-tabs">`+NV_TABS.map(([k,t])=>`<button data-nvtab="${k}" class="${nvTab===k?"on":""}">${t}</button>`).join("")+`</div>`;
+  if(nvTab==="chars"){
+    h+=b.chars.map((c,i)=>nvCard(c.name+(c.role?" · "+c.role:""),
+      [c.look&&"外貌："+esc(c.look),c.person&&"性格："+esc(c.person),c.bg&&"背景："+esc(c.bg),c.rel&&"关系："+esc(c.rel)].filter(Boolean).join("<br>")||"（还没填细节）","chars:"+i)).join("")||"<p style='color:var(--muted);font-size:13px'>还没有人物。先加主角。</p>";
+    h+=`<div class="nv-form"><input id="f1" placeholder="姓名"><input id="f2" placeholder="定位：主角/女主/反派…">
+      <input id="f3" placeholder="外貌一句话"><input id="f4" placeholder="性格关键词">
+      <textarea id="f5" placeholder="背景 / 秘密 / 目标"></textarea><input id="f6" placeholder="关系：谁的谁">
+      <button class="hbtn primary" id="nvAdd">＋ 加人物</button></div>`;
+  }else if(nvTab==="world"){
+    h+=b.world.map((c,i)=>nvCard(c.k,esc(c.v),"world:"+i)).join("")||"<p style='color:var(--muted);font-size:13px'>还没有设定。力量体系、地理、势力、规则都放这里。</p>";
+    h+=`<div class="nv-form"><input id="f1" placeholder="设定名，如：修炼境界"><textarea id="f2" placeholder="内容"></textarea>
+      <button class="hbtn primary" id="nvAdd">＋ 加设定</button></div>`;
+  }else if(nvTab==="threads"){
+    const open=b.threads.filter(t=>t.status!=="已回收").length;
+    h+=`<p style="font-size:13px;color:var(--muted)">未回收 ${open} 条 / 共 ${b.threads.length} 条</p>`;
+    h+=b.threads.map((c,i)=>nvCard(c.name,`埋：${esc(c.plant||"?")} → 收：${esc(c.payoff||"待定")} · <b>${esc(c.status)}</b>`,"threads:"+i)).join("");
+    h+=`<div class="nv-form"><input id="f1" placeholder="伏笔内容"><input id="f2" placeholder="埋在哪一章">
+      <input id="f3" placeholder="计划在哪回收"><select id="f4"><option>未回收</option><option>已回收</option><option>废弃</option></select>
+      <button class="hbtn primary" id="nvAdd">＋ 加伏笔</button></div>`;
+  }else if(nvTab==="timeline"){
+    h+=b.timeline.map((c,i)=>nvCard(c.when,esc(c.what),"timeline:"+i)).join("")||"<p style='color:var(--muted);font-size:13px'>按故事内时间记大事，防年龄和顺序写乱。</p>";
+    h+=`<div class="nv-form"><input id="f1" placeholder="时间，如：开篇第3天 / 主角17岁"><textarea id="f2" placeholder="发生了什么"></textarea>
+      <button class="hbtn primary" id="nvAdd">＋ 加事件</button></div>`;
+  }else if(nvTab==="beats"){
+    h+=b.beats.map((c,i)=>nvCard(c.name,`类型：${esc(c.type||"")} · 状态：<b>${esc(c.status)}</b>${c.note?"<br>"+esc(c.note):""}`,"beats:"+i)).join("")||"<p style='color:var(--muted);font-size:13px'>打脸、揭秘、逆袭、名场面先排好，写的时候照单兑现。</p>";
+    h+=`<div class="nv-form"><input id="f1" placeholder="爽点，如：当众揭穿假少爷"><input id="f2" placeholder="类型：打脸/揭秘/逆袭/发糖">
+      <select id="f3"><option>待写</option><option>已兑现</option><option>砍掉</option></select>
+      <textarea id="f4" placeholder="备注：铺垫了什么、谁在场"></textarea>
+      <button class="hbtn primary" id="nvAdd">＋ 加爽点</button></div>`;
+  }else if(nvTab==="assist"){
+    const api=JSON.parse(localStorage.getItem(NV_API)||"{}");
+    h+=`<p style="font-size:13px;line-height:1.8">不用配任何接口：点下面按钮，工坊自动把<b>大纲+人物+世界观+未回收伏笔+上一章结尾+文风要求</b>打包成续写包，复制发给千咲（或任何 AI），写好的粘回来就行。这正是 Mythpen 要你自己填 API Key 才能做的事，我们省掉那一步。</p>
+    <div class="nv-form">
+      <textarea id="nvIntent" placeholder="这一章想写什么？一两句话，如：主角在拍卖会被羞辱，亮出底牌反杀" style="min-height:70px"></textarea>
+      <button class="hbtn primary" id="nvPrompt">📋 生成续写包并复制</button>
+      <button class="hbtn" id="nvPrompt2">生成润色/去AI味包（针对本章）</button>
+      <button class="hbtn" id="nvPrompt3">生成审稿包（查矛盾/伏笔/节奏）</button>
+    </div>
+    <h4>可选：直连自己的 AI 接口</h4>
+    <div class="nv-form">
+      <input id="apiUrl" placeholder="接口地址，如 https://api.deepseek.com/v1" value="${esc(api.url||"")}">
+      <input id="apiKey" type="password" placeholder="API Key（只存本机）" value="${esc(api.key||"")}">
+      <input id="apiModel" placeholder="模型名，如 deepseek-chat" value="${esc(api.model||"")}">
+      <button class="hbtn" id="nvApiGo">用接口直接续写本章</button>
+      <p style="font-size:12px;color:var(--muted);margin:0">浏览器直连可能被接口的跨站规则拦下，拦下就用上面的续写包，效果一样。</p>
+    </div>`;
+  }else if(nvTab==="check"){
+    const all=b.chapters.map(c=>c.content).join("\n");
+    const rows=b.chars.map(c=>{ const n=c.name?all.split(c.name).length-1:0;
+      return `<tr><td>${esc(c.name)}</td><td>${n} 次</td><td>${n===0?"⚠️ 全书没出场":""}</td></tr>`; }).join("");
+    const empty=b.chapters.filter(c=>nvWords(c.content)<50).map(c=>esc(c.title)).join("、")||"无";
+    const openT=b.threads.filter(t=>t.status==="未回收").map(t=>esc(t.name)).join("、")||"无";
+    const paras=all.split(/\n+/).map(s=>s.trim()).filter(s=>s.length>30);
+    const dup=paras.filter((s,i)=>paras.indexOf(s)!==i);
+    h+=`<div class="nv-card"><b>人物出场</b><table style="width:100%">${rows||"<tr><td>还没建人物</td></tr>"}</table></div>
+    <div class="nv-card"><b>未回收伏笔</b><br>${openT}</div>
+    <div class="nv-card"><b>几乎是空的章节</b><br>${empty}</div>
+    <div class="nv-card"><b>重复段落</b><br>${dup.length?dup.length+" 段重复，可能是复制粘贴时重了":"无"}</div>
+    <div class="nv-card"><b>全书</b><br>${b.chapters.length} 章 · ${nvBookWords(b)} 字 · 平均每章 ${b.chapters.length?Math.round(nvBookWords(b)/b.chapters.length):0} 字</div>`;
+  }
+  side.innerHTML=h;
+  $$("#nvSide [data-nvtab]").forEach(x=>x.onclick=()=>{ nvTab=x.dataset.nvtab; renderNvSide(); });
+  $$("#nvSide [data-nvdel]").forEach(x=>x.onclick=()=>{ const [k,i]=x.dataset.nvdel.split(":");
+    b[k].splice(+i,1); nvSave(); renderNvSide(); });
+  const v=id=>{ const e=$("#"+id); return e?e.value.trim():""; };
+  const add=$("#nvAdd");
+  if(add) add.onclick=()=>{
+    if(nvTab==="chars"){ if(!v("f1"))return toast("先填姓名");
+      b.chars.push({name:v("f1"),role:v("f2"),look:v("f3"),person:v("f4"),bg:v("f5"),rel:v("f6")}); }
+    else if(nvTab==="world"){ if(!v("f1"))return toast("先填设定名"); b.world.push({k:v("f1"),v:v("f2")}); }
+    else if(nvTab==="threads"){ if(!v("f1"))return toast("先填伏笔"); b.threads.push({name:v("f1"),plant:v("f2"),payoff:v("f3"),status:v("f4")}); }
+    else if(nvTab==="timeline"){ if(!v("f1"))return toast("先填时间"); b.timeline.push({when:v("f1"),what:v("f2")}); }
+    else if(nvTab==="beats"){ if(!v("f1"))return toast("先填爽点"); b.beats.push({name:v("f1"),type:v("f2"),status:v("f3"),note:v("f4")}); }
+    nvSave(); renderNvSide(); toast("已加入"); };
+  if(nvTab==="assist"){
+    const copy=async t=>{ try{ await navigator.clipboard.writeText(t); toast("已复制，发给千咲就行",3500); }
+      catch(e){ prompt("复制下面这段：",t); } };
+    $("#nvPrompt").onclick=()=>copy(nvPromptPack("续写",v("nvIntent")));
+    $("#nvPrompt2").onclick=()=>copy(nvPromptPack("润色",""));
+    $("#nvPrompt3").onclick=()=>copy(nvPromptPack("审稿",""));
+    $("#nvApiGo").onclick=async()=>{
+      const api={url:v("apiUrl").replace(/\/$/,""),key:v("apiKey"),model:v("apiModel")};
+      localStorage.setItem(NV_API,JSON.stringify(api));
+      if(!api.url||!api.key||!api.model) return toast("接口地址、Key、模型名都要填",3500);
+      toast("正在请求接口…",8000);
+      try{ const r=await fetch(api.url+"/chat/completions",{method:"POST",
+          headers:{"Content-Type":"application/json","Authorization":"Bearer "+api.key},
+          body:JSON.stringify({model:api.model,messages:[{role:"user",content:nvPromptPack("续写",v("nvIntent"))}]})});
+        const d=await r.json(); const text=d.choices?.[0]?.message?.content;
+        if(!text) throw new Error(d.error?.message||"接口没返回正文");
+        const ch=nvCh(); ch.content+=(ch.content?"\n\n":"")+text; nvSave(); renderNovel(); toast("已续写并追加到本章末尾",4000);
+      }catch(e){ toast("直连失败（多半是跨站拦截）："+e.message+"。用续写包发给千咲一样",6000); } };
+  }
+}
+function nvPromptPack(kind,intent){
+  const b=nvBook(), ch=nvCh(), idx=b.chapters.findIndex(c=>c.id===ch.id);
+  const prev=idx>0?b.chapters[idx-1]:null;
+  const ctx=[
+    "【书】《"+b.title+"》"+(b.genre?"（"+b.genre+"）":""),
+    b.outline?"【全书大纲】\n"+b.outline:"",
+    b.world.length?"【世界观设定】\n"+b.world.map(x=>"- "+x.k+"："+x.v).join("\n"):"",
+    b.chars.length?"【人物】\n"+b.chars.map(c=>"- "+c.name+(c.role?"（"+c.role+"）":"")+
+      [c.look,c.person,c.bg,c.rel].filter(Boolean).join("；")).join("\n"):"",
+    b.threads.filter(t=>t.status==="未回收").length?"【未回收伏笔，别写丢】\n"+
+      b.threads.filter(t=>t.status==="未回收").map(t=>"- "+t.name+"（埋于"+(t.plant||"?")+"，计划"+(t.payoff||"待定")+"回收）").join("\n"):"",
+    b.beats.filter(x=>x.status==="待写").length?"【待兑现爽点】\n"+
+      b.beats.filter(x=>x.status==="待写").map(x=>"- "+x.name+(x.note?"："+x.note:"")).join("\n"):"",
+    prev?"【上一章《"+prev.title+"》结尾】\n"+prev.content.slice(-800):"",
+    "【本章】"+ch.title+(ch.content?"\n【已写部分】\n"+ch.content.slice(-2000):"（还没动笔）"),
+    intent?"【这一章想写】"+intent:"",
+    "【文风要求】"+(b.style||"短句为主，对话和动作推进，少形容词堆砌；不写「不禁」「仿佛」「这一刻」等AI套话；人物说话各有腔调；结尾留钩子。")
+  ].filter(Boolean).join("\n\n");
+  if(kind==="续写") return "你是我的小说共创搭档。严格按下面的设定续写本章，目标约"+(ch.goal||3000)+"字，只输出正文，不要解释，不要和设定矛盾。\n\n"+ctx;
+  if(kind==="润色") return "帮我润色下面这一章：保留剧情和信息，去掉AI味和重复表达，句子改得更利落，对话更像真人说话。只输出润色后的全文。\n\n"+ctx;
+  return "帮我审这一章：查与设定/人物/伏笔的矛盾、节奏拖沓处、爽点是否兑现、结尾钩子够不够。逐条指出并给改法，不要重写全文。\n\n"+ctx;
+}
+Object.assign(TOOLS,{ novelStudio:()=>openNovel() });
+
+$$("#menuPanel [data-tool]").forEach(b=>b.addEventListener("click",()=>{
+  const fn=TOOLS[b.dataset.tool];
+  if(fn)Promise.resolve(fn()).catch(e=>{console.error(e);toast("出错了："+e.message,4500);});
+}));
+$("#toolModal").addEventListener("click",e=>{if(e.target.id==="toolModal")e.target.classList.remove("show");});
+renderRecent();
+
+renderHome();renderTabs();updateToolbar();
+</script>
+</body>
+</html>
