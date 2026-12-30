@@ -1,0 +1,21 @@
+name: selfcheck
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  selfcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: 静态自检（构建可复现 / 素材 / 安全关键点）
+        run: python3 tests/selfcheck.py
+      - name: 纯函数自检
+        run: node tests/selfcheck.mjs
