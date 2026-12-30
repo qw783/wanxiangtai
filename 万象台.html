@@ -239,7 +239,7 @@ table.grid td:focus{outline:2px solid var(--accent);outline-offset:-2px;backgrou
     <div id="fileList"><div style="padding:6px 8px;color:var(--muted);font-size:13px;line-height:1.8">还没有文件。<br>把文件拖进窗口，或点「打开文件」。</div></div>
     <h3>最近打开（存在本机）</h3>
     <div id="recentList"><div style="padding:4px 8px;color:var(--muted);font-size:12px">打开过的文件会出现在这里，关掉页面也能再打开。</div></div>
-    <div class="sidefoot">🔒 全部在本机浏览器里处理<br>不联网、不上传、不登录<br>拷到 U 盘、发到手机都能用</div>
+    <div class="sidefoot">🔒 默认离线，全部在本机处理<br>仅 API 续写与链接下载时联网<br>拷到 U 盘、发到手机都能用</div>
   </aside>
   <main>
     <div id="toolbar">
@@ -342,7 +342,7 @@ table.grid td:focus{outline:2px solid var(--accent);outline-offset:-2px;backgrou
 <div class="toast" id="toast"></div>
 <div class="modal" id="helpModal"><div class="box">
   <h2>万象台 · 哥哥与千咲的工坊</h2>
-  <p>一个文件就是全部应用。用浏览器打开它（双击即可），把任何文件拖进来就能看、能改、能另存。不联网、不上传、不装软件，电脑手机平板都能用。</p>
+  <p>一个文件就是全部应用。用浏览器打开它（双击即可），把任何文件拖进来就能看、能改、能另存。默认离线、不上传、不装软件，电脑手机平板都能用。只有你主动用小说 API 续写或链接下视频时才会联网。</p>
   <table>
     <tr><th>类别</th><th>格式</th><th>能做什么</th></tr>
     <tr><td>文档</td><td>md、txt、docx、doc、rtf、odt、wps、epub、pdf、html</td><td>阅读、改字、另存；md 左右分屏实时预览；pdf 可提取文字改</td></tr>
@@ -747,7 +747,7 @@ function renderHome(){
   viewer.innerHTML=
   '<div id="dropzone"><div class="bigicon">🗂️</div>'+
   '<h1>什么文件，拖进来就能开</h1>'+
-  '<p>不用再为一个 .md 装 WPS、为一个 .docx 找 Office。把文件拖到这个窗口里，或者点左上角「打开文件」，立刻阅读、修改、另存。全部在本机处理，不联网、不上传。</p>'+
+  '<p>不用再为一个 .md 装 WPS、为一个 .docx 找 Office。把文件拖到这个窗口里，或者点左上角「打开文件」，立刻阅读、修改、另存。全部在本机处理，默认离线、不上传。</p>'+
   '<div class="fmtgrid">'+
   ["<b>md</b> Markdown","<b>docx / doc / wps</b> 文档","<b>xlsx / csv</b> 表格","<b>pptx</b> 演示","<b>pdf</b>","<b>txt / json / 代码</b>","<b>html</b> 网页","<b>png / jpg / svg</b> 图片","<b>mp3 / mp4</b> 音视频","<b>zip</b> 压缩包","<b>epub</b> 电子书","<b>rtf / odt / ods</b>","<b>字体 / 邮件 / 日历</b>","<b>不认识的也能开</b>"]
   .map(f=>'<span class="fmt">'+f+"</span>").join("")+"</div>"+
