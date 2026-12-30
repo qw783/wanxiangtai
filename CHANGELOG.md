@@ -1,5 +1,9 @@
 # 更新记录
 
+## 2026-12-30（自检测试）
+- 新增 `tests/selfcheck.py`（38 项）与 `tests/selfcheck.mjs`（24 项）
+- 自检抓到并修复 formatXml 对单字母标签（如 `<a>`）不缩进的问题
+
 ## 2026-12-30（可复现构建）
 - 补齐构建素材：内嵌库收进 `libs/`，AllUnpack 以 base64 文本收进 `assets/`
 - `src/build.py` 改为相对路径，新增 `--check` 校验；重建与成品逐字节一致

@@ -27,6 +27,13 @@ python3 src/build.py           # 生成根目录 万象台.html
 python3 src/build.py --check   # 校验重建结果与现有成品逐字节一致
 ```
 
+自检（改完代码跑一遍）：
+
+```bash
+python3 tests/selfcheck.py   # 构建可复现、素材齐全、安全关键点
+node tests/selfcheck.mjs     # 纯函数逻辑（CSV、转义、字数等）
+```
+
 ## 许可证
 
 本项目源码以 MIT 许可证发布，见 [LICENSE](LICENSE)。单文件版内嵌的第三方库各归其作者所有，版本与许可证见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

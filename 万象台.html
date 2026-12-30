@@ -836,7 +836,7 @@ function formatXml(xml){
   xml.replace(/>\s*</g,"><").split(/(<[^>]+>)/).filter(Boolean).forEach(node=>{
     if(/^<\//.test(node))indent=Math.max(0,indent-1);
     out+="  ".repeat(indent)+node.trim()+"\n";
-    if(/^<[^!?/][^>]*[^/]>$/.test(node)&&!/^<(br|hr|img|input|meta|link)/i.test(node))indent++;
+    if(/^<[^!?/][^>]*>$/.test(node)&&!/\/>$/.test(node)&&!/^<(br|hr|img|input|meta|link)/i.test(node))indent++;
   });
   return out.trim();
 }
