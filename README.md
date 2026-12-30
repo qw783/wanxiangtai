@@ -20,7 +20,12 @@
 
 ## 源码
 
-`src/app-template.html` 是应用源码，`src/build.py` 把解析库与 AllUnpack 内嵌生成单文件版。
+`src/app-template.html` 是应用源码，`libs/` 是内嵌的第三方解析库，`assets/AllUnpack.exe.b64` 是 AllUnpack 桌面版的 base64 文本。构建可复现：
+
+```bash
+python3 src/build.py           # 生成根目录 万象台.html
+python3 src/build.py --check   # 校验重建结果与现有成品逐字节一致
+```
 
 ## 许可证
 
