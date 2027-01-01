@@ -5,6 +5,7 @@
 纯函数逻辑自检见 tests/selfcheck.mjs（需要 Node）。
 """
 import base64
+import hashlib
 import importlib.util
 import pathlib
 import sys
@@ -64,6 +65,8 @@ check("无 eval / new Function", "eval(" not in tpl and "new Function" not in tp
 check("PDF.js 关闭 isEvalSupported（CVE-2024-4367 缓解）", "isEvalSupported:false" in tpl)
 check("API 接口强制 https", 'u.protocol!=="https:"' in tpl)
 check("SheetJS 版本 >= 0.20.3（CVE-2023-30533 / CVE-2024-22363）", "SheetJS (xlsx) | 0.20.3" in notices)
+check("第三方声明版本齐全（无未标注）", "未标注" not in notices)
+check("AllUnpack 哈希已公布且与素材一致", hashlib.sha256(exe).hexdigest() in notices)
 check("文案口径：默认离线", "默认离线" in tpl and "不联网、不上传" not in tpl)
 
 print(f"\n全部通过（{passed} 项）")

@@ -5,6 +5,7 @@
 - 小说 API 接口地址强制 https（localhost 除外），校验通过后才保存配置，Key 不再明文过网
 - 自检新增上述两项断言
 - SheetJS 由 0.18.5 升至 0.20.3（官方 CDN），修复 CVE-2023-30533 原型污染与 CVE-2024-22363 ReDoS
+- 补齐 mammoth.js 1.8.0、pdf-lib 1.17.1 版本标注（文件哈希与官方发布包比对确认）；README 与第三方声明公布 AllUnpack.exe 的 SHA-256
 
 ## 2026-12-30（自检测试）
 - 新增 `tests/selfcheck.py`（38 项）与 `tests/selfcheck.mjs`（24 项）
