@@ -61,6 +61,8 @@ check("HTML 预览 iframe 带 sandbox 且无 allow-same-origin",
       and "allow-same-origin" not in tpl)
 check("渲染走 DOMPurify 消毒（>=3 处）", tpl.count("DOMPurify.sanitize") >= 3)
 check("无 eval / new Function", "eval(" not in tpl and "new Function" not in tpl)
+check("PDF.js 关闭 isEvalSupported（CVE-2024-4367 缓解）", "isEvalSupported:false" in tpl)
+check("API 接口强制 https", 'u.protocol!=="https:"' in tpl)
 check("文案口径：默认离线", "默认离线" in tpl and "不联网、不上传" not in tpl)
 
 print(f"\n全部通过（{passed} 项）")

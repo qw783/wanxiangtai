@@ -1059,7 +1059,7 @@ async function getPdf(d){
   if(d.extra.pdf)return d.extra.pdf;
   setupPdf();
   d.extra.pdf=await Promise.race([
-    pdfjsLib.getDocument({data:new Uint8Array(d.buf.slice(0))}).promise,
+    pdfjsLib.getDocument({data:new Uint8Array(d.buf.slice(0)),isEvalSupported:false}).promise,
     new Promise((_,rej)=>setTimeout(()=>rej(new Error("PDF 引擎超时")),9000))
   ]);
   return d.extra.pdf;
@@ -3414,8 +3414,12 @@ function renderNvSide(){
     $("#nvPrompt3").onclick=()=>copy(nvPromptPack("审稿",""));
     $("#nvApiGo").onclick=async()=>{
       const api={url:v("apiUrl").replace(/\/$/,""),key:v("apiKey"),model:v("apiModel")};
-      localStorage.setItem(NV_API,JSON.stringify(api));
       if(!api.url||!api.key||!api.model) return toast("接口地址、Key、模型名都要填",3500);
+      try{const u=new URL(api.url);
+        if(u.protocol!=="https:"&&u.hostname!=="localhost"&&u.hostname!=="127.0.0.1")
+          return toast("接口地址必须用 https（本机 localhost 除外），Key 不能明文过网",4500);
+      }catch(e){ return toast("接口地址格式不对",3500); }
+      localStorage.setItem(NV_API,JSON.stringify(api));
       toast("正在请求接口…",8000);
       try{ const r=await fetch(api.url+"/chat/completions",{method:"POST",
           headers:{"Content-Type":"application/json","Authorization":"Bearer "+api.key},

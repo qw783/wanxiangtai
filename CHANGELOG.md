@@ -1,5 +1,10 @@
 # 更新记录
 
+## 2027-01-01（安全修复）
+- PDF.js 调用关闭 `isEvalSupported`，缓解 CVE-2024-4367（特制 PDF 在页面上下文执行脚本）
+- 小说 API 接口地址强制 https（localhost 除外），校验通过后才保存配置，Key 不再明文过网
+- 自检新增上述两项断言
+
 ## 2026-12-30（自检测试）
 - 新增 `tests/selfcheck.py`（38 项）与 `tests/selfcheck.mjs`（24 项）
 - 自检抓到并修复 formatXml 对单字母标签（如 `<a>`）不缩进的问题
